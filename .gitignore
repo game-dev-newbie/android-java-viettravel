@@ -1,0 +1,99 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# ==========================================
+# 1. Android Studio / IntelliJ IDEA
+# ==========================================
+.idea/
+*.ipr
+*.iws
+
+# ==========================================
+# 2. Gradle cache and build outputs
+# ==========================================
+.gradle/
+**/build/
+build/
+.cxx/
+.externalNativeBuild/
+.cmake/
+
+# ==========================================
+# 3. Local machine configuration
+# ==========================================
+*.log
+*.tmp
+*.swp
+*.swo
+
+# ==========================================
+# 4. Secret and environment configuration
+# ==========================================
+.env
+.env.*
+!.env.example
+
+secrets.properties
+**/secrets.properties
+keystore.properties
+**/keystore.properties
+
+# ==========================================
+# 5. Signing keys and certificates
+# ==========================================
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+
+# ==========================================
+# 6. Google / Firebase configuration
+# ==========================================
+google-services.json
+**/google-services.json
+
+# ==========================================
+# 7. Generated Android files
+# ==========================================
+captures/
+.navigation/
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# ==========================================
+# 8. OS generated files
+# ==========================================
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# 9. Local SQLite databases / backups
+# ==========================================
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# 10. Gradle local user properties
+# ==========================================
+gradle.properties
