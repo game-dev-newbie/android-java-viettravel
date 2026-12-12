@@ -1,13 +1,164 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.home.HomeFragment">
-
-    <TextView
+    <ScrollView
+        android:id="@+id/homeScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="Hello" />
-
+        android:fillViewport="true"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/spacing_xl">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_padding"
+                android:paddingEnd="@dimen/screen_padding"
+                android:paddingTop="@dimen/spacing_xl"
+                android:paddingBottom="@dimen/spacing_lg">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.VietTravel.Title"
+                    android:text="@string/home_title" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.VietTravel.Body"
+                    android:text="@string/home_subtitle"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:textColor="@color/color_text_secondary" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_padding">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/banner_height"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardBackgroundColor="@color/color_surface"
+                    app:cardElevation="@dimen/card_elevation"
+                    app:strokeColor="@color/color_border"
+                    app:strokeWidth="0dp">
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+                        <!-- Static fallback; adapter pages cover it when connected. -->
+                        <include
+                            android:id="@+id/bannerPlaceholder"
+                            layout="@layout/item_banner"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                        <androidx.viewpager2.widget.ViewPager2
+                            android:id="@+id/bannerViewPager"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:background="@color/color_transparent"
+                            tools:listitem="@layout/item_banner" />
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:id="@+id/bannerIndicator"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingVertical="@dimen/spacing_md"
+                    android:importantForAccessibility="no">
+                    <View
+                        android:layout_width="@dimen/indicator_active_width"
+                        android:layout_height="@dimen/indicator_size"
+                        android:background="@drawable/bg_indicator_active" />
+                    <View
+                        android:layout_width="@dimen/indicator_size"
+                        android:layout_height="@dimen/indicator_size"
+                        android:layout_marginStart="@dimen/spacing_xs"
+                        android:background="@drawable/bg_indicator_inactive" />
+                    <View
+                        android:layout_width="@dimen/indicator_size"
+                        android:layout_height="@dimen/indicator_size"
+                        android:layout_marginStart="@dimen/spacing_xs"
+                        android:background="@drawable/bg_indicator_inactive" />
+                </LinearLayout>
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardBackgroundColor="@color/color_surface"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/color_border"
+                    app:strokeWidth="1dp"
+                    android:id="@+id/btnOpenSearch"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/action_open_search">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/search_bar_height"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="@dimen/spacing_lg"
+                        android:paddingVertical="@dimen/spacing_md"
+                        android:drawablePadding="@dimen/spacing_md"
+                        android:text="@string/search_hint"
+                        android:textAppearance="@style/TextAppearance.VietTravel.Body"
+                        android:textColor="@color/color_text_secondary"
+                        app:drawableStartCompat="@drawable/ic_search" />
+                </com.google.android.material.card.MaterialCardView>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/categorySectionsContainer">
+                    <!-- Resolve repeated child IDs through each section root when wiring adapters. Each adapter supplies at most four places. -->
+                    <include
+                        android:id="@+id/sectionHomeNature"
+                        layout="@layout/item_home_category_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/ThemeOverlay.VietTravel.Category.Nature"
+                        android:layout_marginTop="@dimen/spacing_xl" />
+                    <include
+                        android:id="@+id/sectionHomeHistory"
+                        layout="@layout/item_home_category_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/ThemeOverlay.VietTravel.Category.History"
+                        android:layout_marginTop="@dimen/spacing_xl" />
+                    <include
+                        android:id="@+id/sectionHomeBeach"
+                        layout="@layout/item_home_category_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/ThemeOverlay.VietTravel.Category.Beach"
+                        android:layout_marginTop="@dimen/spacing_xl" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progressHome"
+        android:layout_width="@dimen/touch_target"
+        android:layout_height="@dimen/touch_target"
+        android:layout_gravity="center"
+        android:contentDescription="@string/loading"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorColor="@color/color_primary" />
+    <include
+        android:id="@+id/homeErrorState"
+        layout="@layout/layout_state_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
 </FrameLayout>

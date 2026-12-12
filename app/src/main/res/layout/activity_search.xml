@@ -1,10 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".ui.search.SearchActivity">
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarSearch"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/color_background"
+        app:title="@string/search_title"
+        app:titleTextAppearance="@style/TextAppearance.VietTravel.Section"
+        app:navigationIcon="@drawable/ic_back"
+        app:navigationIconTint="@color/color_text_primary"
+        app:navigationContentDescription="@string/action_back" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_search_bar"
+        android:layout_marginHorizontal="@dimen/screen_padding"
+        android:layout_marginBottom="@dimen/spacing_md"
+        android:paddingStart="@dimen/spacing_md"
+        android:paddingEnd="0dp">
+        <ImageView
+            android:layout_width="@dimen/icon_size"
+            android:layout_height="@dimen/icon_size"
+            android:src="@drawable/ic_search"
+            android:importantForAccessibility="no" />
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/edtSearch"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target"
+            android:paddingHorizontal="@dimen/spacing_sm"
+            android:background="@android:color/transparent"
+            android:hint="@string/search_hint"
+            android:textColorHint="@color/color_text_secondary"
+            android:textAppearance="@style/TextAppearance.VietTravel.Body"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:maxLines="1"
+            android:selectAllOnFocus="false"
+            android:importantForAutofill="no" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/btnClearSearch"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="@dimen/spacing_md"
+            android:contentDescription="@string/action_clear_search"
+            app:srcCompat="@drawable/ic_clear"
+            app:tint="@color/color_primary" />
+    </LinearLayout>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginHorizontal="@dimen/spacing_md">
+        <GridView
+            android:id="@+id/gridSearchResults"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:numColumns="2"
+            android:stretchMode="columnWidth"
+            android:horizontalSpacing="@dimen/grid_spacing"
+            android:verticalSpacing="@dimen/grid_spacing"
+            android:clipToPadding="false"
+            android:padding="@dimen/spacing_xs"
+            android:scrollbars="vertical"
+            android:listSelector="@android:color/transparent"
+            tools:listitem="@layout/item_place"
+            tools:itemCount="4" />
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressSearch"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_gravity="center"
+            android:contentDescription="@string/loading"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/color_primary" />
+        <include
+            android:id="@+id/searchEmptyState"
+            layout="@layout/layout_state_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="visible"
+            android:theme="@style/ThemeOverlay.VietTravel.Empty.Search"
+            tools:visibility="gone" />
+        <include
+            android:id="@+id/searchErrorState"
+            layout="@layout/layout_state_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
