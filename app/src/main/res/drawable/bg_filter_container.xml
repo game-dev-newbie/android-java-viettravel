@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/color_background" />
+            <corners android:radius="@dimen/spacing_sm" />
+            <stroke android:width="1dp" android:color="@color/color_border" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_expand_more"
+        android:width="@dimen/icon_small" android:height="@dimen/icon_small"
+        android:gravity="end|center_vertical" android:end="@dimen/spacing_sm" />
+</layer-list>

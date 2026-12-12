@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="category_filter_options">
+        <item>@string/filter_all_categories</item>
+        <item>@string/category_nature</item>
+        <item>@string/category_history</item>
+        <item>@string/category_culture</item>
+        <item>@string/category_beach</item>
+        <item>@string/category_architecture</item>
+        <item>@string/category_ecotourism</item>
+        <item>@string/category_spiritual</item>
+        <item>@string/category_entertainment</item>
+    </string-array>
+    <!-- A static placeholder; the province list will be supplied by the data layer. -->
+    <string-array name="province_filter_options">
+        <item>@string/filter_all_provinces</item>
+    </string-array>
+</resources>

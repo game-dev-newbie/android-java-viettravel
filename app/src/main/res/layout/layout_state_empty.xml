@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="@dimen/spacing_xl"
+    android:accessibilityLiveRegion="polite">
+    <ImageView
+        android:id="@+id/imgEmptyState"
+        android:layout_width="@dimen/state_icon_size"
+        android:layout_height="@dimen/state_icon_size"
+        android:src="?attr/travelEmptyIcon"
+        android:importantForAccessibility="no"
+        android:background="@drawable/bg_state_icon"
+        android:padding="@dimen/spacing_lg" />
+    <TextView
+        android:id="@+id/txtEmptyTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.VietTravel.Section"
+        android:text="?attr/travelEmptyTitle"
+        android:gravity="center"
+        android:layout_marginTop="@dimen/spacing_lg" />
+    <TextView
+        android:id="@+id/txtEmptyMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.VietTravel.Body"
+        android:text="?attr/travelEmptyMessage"
+        android:gravity="center"
+        android:textColor="@color/color_text_secondary"
+        android:layout_marginTop="@dimen/spacing_sm" />
+</LinearLayout>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TextAppearance.VietTravel.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.VietTravel.Title" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.VietTravel.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.VietTravel.CardTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/text_card_title</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.VietTravel.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.VietTravel.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="Widget.VietTravel.SpinnerItem" parent="android:Widget.TextView.SpinnerItem">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="Widget.VietTravel.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/spacing_md</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+    <style name="Widget.VietTravel.FavoriteButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">@dimen/spacing_xl</item>
+        <item name="android:checkable">true</item>
+        <item name="toggleCheckedStateOnClick">true</item>
+    </style>
+    <style name="Widget.VietTravel.Chip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">@color/color_primary_light</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">@dimen/spacing_sm</item>
+        <item name="android:textColor">@color/color_primary_dark</item>
+        <item name="chipIconTint">@color/color_primary</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:checkable">false</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+    <style name="Widget.VietTravel.NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/color_primary_light</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Detail.Introduction" parent="">
+        <item name="travelSectionTitle">@string/detail_introduction</item>
+        <item name="travelSectionContent">@string/demo_place_description_01</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Detail.History" parent="">
+        <item name="travelSectionTitle">@string/detail_history</item>
+        <item name="travelSectionContent">@string/demo_place_history_01</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Detail.CulturalValue" parent="">
+        <item name="travelSectionTitle">@string/detail_cultural_value</item>
+        <item name="travelSectionContent">@string/demo_place_cultural_value_01</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Detail.Highlights" parent="">
+        <item name="travelSectionTitle">@string/detail_highlights</item>
+        <item name="travelSectionContent">@string/demo_place_highlights_01</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Detail.Architecture" parent="">
+        <item name="travelSectionTitle">@string/detail_architecture</item>
+        <item name="travelSectionContent">@string/demo_place_architecture_01</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Category.Nature" parent="">
+        <item name="travelCategoryTitle">@string/category_nature</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Category.History" parent="">
+        <item name="travelCategoryTitle">@string/category_history</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Category.Beach" parent="">
+        <item name="travelCategoryTitle">@string/category_beach</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Empty.Search" parent="">
+        <item name="travelEmptyIcon">@drawable/ic_search</item>
+        <item name="travelEmptyTitle">@string/search_empty_title</item>
+        <item name="travelEmptyMessage">@string/search_empty_message</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Empty.Results" parent="">
+        <item name="travelEmptyIcon">@drawable/ic_empty</item>
+        <item name="travelEmptyTitle">@string/results_empty_title</item>
+        <item name="travelEmptyMessage">@string/results_empty_message</item>
+    </style>
+    <style name="ThemeOverlay.VietTravel.Empty.Favorite" parent="">
+        <item name="travelEmptyIcon">@drawable/ic_favorite_outline</item>
+        <item name="travelEmptyTitle">@string/favorite_empty_title</item>
+        <item name="travelEmptyMessage">@string/favorite_empty_message</item>
+    </style>
+</resources>

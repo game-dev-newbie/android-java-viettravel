@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Per-include content, so a single reusable XML can have distinct static labels. -->
+    <attr name="travelCategoryTitle" format="reference" />
+    <attr name="travelSectionTitle" format="reference" />
+    <attr name="travelSectionContent" format="reference" />
+    <attr name="travelEmptyIcon" format="reference" />
+    <attr name="travelEmptyTitle" format="reference" />
+    <attr name="travelEmptyMessage" format="reference" />
+</resources>

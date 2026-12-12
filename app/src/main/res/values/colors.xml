@@ -2,4 +2,24 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="color_primary">#147D73</color>
+    <color name="color_primary_dark">#0D5F58</color>
+    <color name="color_primary_light">#E1F3EF</color>
+    <color name="color_secondary">#F2A65A</color>
+    <color name="color_background">#F7F9F8</color>
+    <color name="color_surface">#FFFFFF</color>
+    <color name="color_text_primary">#20302D</color>
+    <color name="color_text_secondary">#586E66</color>
+    <color name="color_border">#E2E9E6</color>
+    <color name="color_favorite">#D73851</color>
+    <color name="color_error">#C73535</color>
+    <color name="color_disabled">#B8C3BE</color>
+    <color name="color_overlay">#66000000</color>
+    <color name="color_overlay_strong">#D920302D</color>
+    <color name="color_overlay_clear">#0020302D</color>
+    <color name="color_on_image">#FFFFFF</color>
+    <color name="color_viewer_background">#111916</color>
+    <color name="color_transparent">#00000000</color>
+    <color name="color_indicator_inactive">#C4D6D0</color>
+    <color name="color_ripple">#24147D73</color>
 </resources>

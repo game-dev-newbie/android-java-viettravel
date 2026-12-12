@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="@dimen/spacing_xl"
+    android:accessibilityLiveRegion="polite">
+    <ImageView
+        android:id="@+id/imgError"
+        android:layout_width="@dimen/state_icon_size"
+        android:layout_height="@dimen/state_icon_size"
+        android:src="@drawable/ic_error"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/spacing_lg"
+        android:background="@drawable/bg_state_icon" />
+    <TextView
+        android:id="@+id/txtErrorMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.VietTravel.Body"
+        android:text="@string/error_message"
+        android:gravity="center"
+        android:layout_marginTop="@dimen/spacing_lg" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRetry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_retry"
+        android:minHeight="@dimen/touch_target"
+        android:layout_marginTop="@dimen/spacing_md"
+        app:icon="@drawable/ic_refresh" />
+</LinearLayout>
