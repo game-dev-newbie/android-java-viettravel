@@ -107,4 +107,15 @@
     <plurals name="result_count_format">
         <item quantity="other">%1$d địa điểm</item>
     </plurals>
+    <!-- Configuration for the single Home section in the current implementation stage. -->
+    <string name="home_initial_category_id" translatable="false">nature</string>
+    <string name="home_category_empty_title">Chưa có địa điểm trong danh mục</string>
+    <string name="home_category_empty_message">Các địa điểm mới sẽ xuất hiện tại đây khi được cập nhật.</string>
+    <string name="filter_options_empty">Chưa có lựa chọn bổ sung.</string>
+    <string name="filter_retry">Thử lại</string>
+    <string name="cannot_open_link">Không có ứng dụng phù hợp để mở liên kết.</string>
+    <string name="search_initial_title">Bạn muốn khám phá nơi đâu?</string>
+    <string name="search_initial_message">Nhập tên địa điểm để bắt đầu tìm kiếm.</string>
+    <string name="search_no_results_title">Không tìm thấy địa điểm</string>
+    <string name="search_no_results_message">Hãy thử từ khóa khác.</string>
 </resources>

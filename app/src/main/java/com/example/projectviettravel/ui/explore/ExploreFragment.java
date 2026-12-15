@@ -1,38 +1,148 @@
 package com.example.projectviettravel.ui.explore;
 
-import androidx.lifecycle.ViewModelProvider;
-
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import android.content.Intent;
+import com.example.projectviettravel.adapter.PlaceGridAdapter;
+import com.example.projectviettravel.ui.detail.PlaceDetailActivity;
+import android.view.*;
+import android.widget.*;
+import androidx.annotation.*;
 import androidx.fragment.app.Fragment;
-
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
+import androidx.lifecycle.ViewModelProvider;
 import com.example.projectviettravel.R;
+import com.example.projectviettravel.data.model.Category;
+import com.example.projectviettravel.data.remote.ApiClient;
+import com.example.projectviettravel.data.repository.*;
+import com.example.projectviettravel.utils.UiState;
+import com.google.android.material.switchmaterial.SwitchMaterial;
+import java.util.*;
 
 public class ExploreFragment extends Fragment {
+    private ExploreViewModel model;
+    private PlaceGridAdapter placeAdapter;
+    private GridView grid;
+    private Spinner categorySpinner, provinceSpinner;
+    private final List<String> categoryIds = new ArrayList<>(), provinceValues = new ArrayList<>();
 
-    private ExploreViewModel mViewModel;
-
-    public static ExploreFragment newInstance() {
-        return new ExploreFragment();
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public static ExploreFragment newInstance() { return new ExploreFragment(); }
+    @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
         return inflater.inflate(R.layout.fragment_explore, container, false);
     }
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        model = new ViewModelProvider(this, new ExploreViewModel.Factory(this,
+                new CategoryRepository(ApiClient.getService()), new ProvinceRepository(ApiClient.getService())))
+                .get(ExploreViewModel.class);
+        categorySpinner = view.findViewById(R.id.spinnerCategory);
+        provinceSpinner = view.findViewById(R.id.spinnerProvince);
+        // SavedStateHandle owns selections; positions from XML/view restoration can be stale.
+        categorySpinner.setSaveEnabled(false);
+        provinceSpinner.setSaveEnabled(false);
+        SwitchMaterial featured = view.findViewById(R.id.switchFeatured);
+        featured.setSaveEnabled(false);
+        featured.setChecked(Boolean.TRUE.equals(model.getFeatured()));
+        featured.setOnCheckedChangeListener((button, checked) -> model.setFeatured(checked));
+        view.findViewById(R.id.btnRetryCategories).setOnClickListener(v -> model.retryCategories());
+        view.findViewById(R.id.btnRetryProvinces).setOnClickListener(v -> model.retryProvinces());
+        model.getCategories().observe(getViewLifecycleOwner(), value -> {
+            List<String> labels = new ArrayList<>();
+            categoryIds.clear();
+            labels.add(getString(R.string.filter_all_categories)); categoryIds.add(null);
+            if (value.getData() != null) for (Category c : value.getData()) {
+                labels.add(c.getName()); categoryIds.add(c.getId());
+            }
+            bindSpinner(categorySpinner, labels, categoryIds, true);
+            renderSource(view, value, R.id.progressCategoryFilter, R.id.txtCategoryFilterStatus,
+                    R.id.btnRetryCategories, categorySpinner);
+        });
+        model.getProvinces().observe(getViewLifecycleOwner(), value -> {
+            List<String> labels = new ArrayList<>();
+            provinceValues.clear();
+            labels.add(getString(R.string.filter_all_provinces)); provinceValues.add(null);
+            if (value.getData() != null) {
+                labels.addAll(value.getData()); provinceValues.addAll(value.getData());
+            }
+            bindSpinner(provinceSpinner, labels, provinceValues, false);
+            renderSource(view, value, R.id.progressProvinceFilter, R.id.txtProvinceFilterStatus,
+                    R.id.btnRetryProvinces, provinceSpinner);
+        });
+        model.getCategorySelection().observe(getViewLifecycleOwner(), selected ->
+                categorySpinner.setSelection(Math.max(0, categoryIds.indexOf(selected))));
+        model.getProvinceSelection().observe(getViewLifecycleOwner(), selected ->
+                provinceSpinner.setSelection(Math.max(0, provinceValues.indexOf(selected))));
+        getParentFragmentManager().setFragmentResultListener("explore_category", getViewLifecycleOwner(),
+                (key, result) -> { model.openCategory(result.getString("category_id")); featured.setChecked(false); });
 
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(ExploreViewModel.class);
-        // TODO: Use the ViewModel
+        grid = view.findViewById(R.id.gridExplorePlaces);
+        placeAdapter = new PlaceGridAdapter(requireContext());
+        placeAdapter.setOnPlaceClickListener(place -> startActivity(new Intent(requireContext(), PlaceDetailActivity.class)
+                .putExtra(PlaceDetailActivity.EXTRA_PLACE_ID, place.getId())));
+        grid.setAdapter(placeAdapter);
+        view.findViewById(R.id.btnApplyFilter).setOnClickListener(v -> model.apply());
+        view.findViewById(R.id.btnResetFilter).setOnClickListener(v -> { model.reset(); featured.setChecked(false); });
+        View error = view.findViewById(R.id.exploreErrorState);
+        error.findViewById(R.id.btnRetry).setOnClickListener(v -> model.retryResults());
+        model.getResults().observe(getViewLifecycleOwner(), stateResult -> {
+            view.findViewById(R.id.paginationContainer).setVisibility(model.getDisplayedPage() > 0 ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.btnPrev).setEnabled(model.canPrevious());
+            view.findViewById(R.id.btnNext).setEnabled(model.canNext());
+            ((TextView) view.findViewById(R.id.txtPageIndicator)).setText(getString(R.string.page_indicator_format,
+                    model.getDisplayedPage(), Math.max(1, model.getTotalPages())));
+            boolean busy = stateResult.getStatus() == UiState.Status.LOADING;
+            placeAdapter.setData(stateResult.getData());
+            view.findViewById(R.id.progressExplore).setVisibility(busy ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.exploreEmptyState).setVisibility(stateResult.getStatus() == UiState.Status.EMPTY ? View.VISIBLE : View.GONE);
+            error.setVisibility(stateResult.getStatus() == UiState.Status.ERROR ? View.VISIBLE : View.GONE);
+            ((TextView) error.findViewById(R.id.txtErrorMessage)).setText(stateResult.getMessage());
+            view.findViewById(R.id.btnApplyFilter).setEnabled(!busy);
+            view.findViewById(R.id.btnResetFilter).setEnabled(!busy);
+            ((TextView) view.findViewById(R.id.txtResultCount)).setText(getResources().getQuantityString(
+                    R.plurals.result_count_format, model.getTotalItems(), model.getTotalItems()));
+        });
+        view.findViewById(R.id.btnNext).setOnClickListener(v -> model.next());
+        view.findViewById(R.id.btnPrev).setOnClickListener(v -> model.previous());
+        model.loadFilters();
+        model.loadInitialResults();
     }
-
+    private void bindSpinner(Spinner spinner, List<String> labels, List<String> values, boolean category) {
+        spinner.setOnItemSelectedListener(null);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        String selected = category ? model.getCategoryId() : model.getProvince();
+        spinner.setSelection(Math.max(0, values.indexOf(selected)));
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
+                if (!spinner.isEnabled() || position != spinner.getSelectedItemPosition() || position >= values.size()) return;
+                String chosen = values.get(position);
+                String current = category ? model.getCategoryId() : model.getProvince();
+                if (!Objects.equals(chosen, current)) {
+                    if (category) model.setCategoryId(chosen); else model.setProvince(chosen);
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
+    }
+    private void renderSource(View root, UiState<?> state, int progressId, int statusId, int retryId, Spinner spinner) {
+        boolean loading = state.getStatus() == UiState.Status.LOADING;
+        boolean error = state.getStatus() == UiState.Status.ERROR;
+        boolean empty = state.getStatus() == UiState.Status.EMPTY;
+        root.findViewById(progressId).setVisibility(loading ? View.VISIBLE : View.GONE);
+        TextView status = root.findViewById(statusId);
+        status.setVisibility(error || empty ? View.VISIBLE : View.GONE);
+        status.setText(error ? state.getMessage() : getString(R.string.filter_options_empty));
+        root.findViewById(retryId).setVisibility(error ? View.VISIBLE : View.GONE);
+        spinner.setEnabled(state.getStatus() == UiState.Status.SUCCESS || empty);
+    }
+    public String getSelectedCategoryId() { return model == null ? null : model.getCategoryId(); }
+    @Override public void onDestroyView() {
+        grid.setAdapter(null);
+        placeAdapter.cancelPendingImages();
+        grid = null; placeAdapter = null;
+        categorySpinner.setOnItemSelectedListener(null);
+        provinceSpinner.setOnItemSelectedListener(null);
+        categorySpinner = null; provinceSpinner = null;
+        categoryIds.clear(); provinceValues.clear();
+        super.onDestroyView();
+    }
 }
