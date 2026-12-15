@@ -1,38 +1,42 @@
 package com.example.projectviettravel.ui.favorite;
-
-import androidx.lifecycle.ViewModelProvider;
-
+import android.content.Intent;
 import android.os.Bundle;
-
+import android.view.*;
+import android.widget.*;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-
+import androidx.lifecycle.ViewModelProvider;
 import com.example.projectviettravel.R;
+import com.example.projectviettravel.adapter.FavoriteGridAdapter;
+import com.example.projectviettravel.ui.detail.PlaceDetailActivity;
+import com.example.projectviettravel.utils.UiState;
 
 public class FavoriteFragment extends Fragment {
-
-    private FavoriteViewModel mViewModel;
-
-    public static FavoriteFragment newInstance() {
-        return new FavoriteFragment();
+    private FavoriteViewModel model;
+    private FavoriteGridAdapter adapter;
+    private GridView grid;
+    public static FavoriteFragment newInstance() { return new FavoriteFragment(); }
+    @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
+        return inflater.inflate(R.layout.fragment_favorite, parent, false);
     }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_favorite, container, false);
+    @Override public void onViewCreated(@NonNull View view, Bundle saved) {
+        model = new ViewModelProvider(this).get(FavoriteViewModel.class);
+        grid = view.findViewById(R.id.gridFavoritePlaces);
+        adapter = new FavoriteGridAdapter(requireContext(),
+                place -> startActivity(new Intent(requireContext(), PlaceDetailActivity.class).putExtra(PlaceDetailActivity.EXTRA_PLACE_ID, place.getPlaceId())),
+                place -> model.remove(place.getPlaceId()));
+        grid.setAdapter(adapter);
+        View error = view.findViewById(R.id.favoriteErrorState);
+        error.findViewById(R.id.btnRetry).setOnClickListener(v -> model.load());
+        model.getState().observe(getViewLifecycleOwner(), state -> {
+            boolean busy = state.getStatus() == UiState.Status.LOADING;
+            adapter.setData(state.getData(), busy);
+            view.findViewById(R.id.progressFavorite).setVisibility(busy ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.favoriteEmptyState).setVisibility(state.getStatus() == UiState.Status.EMPTY ? View.VISIBLE : View.GONE);
+            error.setVisibility(state.getStatus() == UiState.Status.ERROR ? View.VISIBLE : View.GONE);
+            ((TextView) error.findViewById(R.id.txtErrorMessage)).setText(state.getMessage());
+        });
     }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
-        // TODO: Use the ViewModel
-    }
-
+    @Override public void onResume() { super.onResume(); if (model != null) model.load(); }
+    @Override public void onDestroyView() { grid.setAdapter(null); adapter.dispose(); grid = null; adapter = null; super.onDestroyView(); }
 }

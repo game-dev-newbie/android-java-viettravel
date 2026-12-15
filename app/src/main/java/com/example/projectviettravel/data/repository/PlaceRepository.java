@@ -25,6 +25,29 @@ public class PlaceRepository {
         this.apiService = apiService;
     }
 
+    public interface DetailCallback {
+        void onSuccess(com.example.projectviettravel.data.model.PlaceDetail detail);
+        void onError(String message);
+    }
+    public Call<?> getPlaceDetail(String id, DetailCallback callback) {
+        Call<com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail>> request = apiService.getPlaceDetail(id);
+        request.enqueue(new Callback<com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail>>() {
+            @Override public void onResponse(@NonNull Call<com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail>> call,
+                    @NonNull Response<com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail>> response) {
+                if (call.isCanceled()) return;
+                com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail> body = response.body();
+                if (response.code() == 404) callback.onError("Địa điểm này không còn tồn tại.");
+                else if (!response.isSuccessful() || body == null || !body.isSuccess() || body.getData() == null
+                        || body.getData().getId() == null || !id.equals(body.getData().getId()))
+                    callback.onError("Không thể tải thông tin địa điểm. Vui lòng thử lại.");
+                else callback.onSuccess(body.getData());
+            }
+            @Override public void onFailure(@NonNull Call<com.example.projectviettravel.data.remote.dto.ApiResponse<com.example.projectviettravel.data.model.PlaceDetail>> call, @NonNull Throwable error) {
+                if (!call.isCanceled()) callback.onError("Không thể tải chi tiết. Hãy kiểm tra kết nối và thử lại.");
+            }
+        });
+        return request;
+    }
     public interface PlacesCallback {
         void onSuccess(List<Place> places, Pagination pagination);
         void onError(String message);

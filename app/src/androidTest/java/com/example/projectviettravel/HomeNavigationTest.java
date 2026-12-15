@@ -80,7 +80,21 @@ public class HomeNavigationTest {
             scenario.onActivity(activity -> {
                 ViewPager2 pager = activity.findViewById(R.id.bannerViewPager);
                 assertNotEquals(initialPage.get(), pager.getCurrentItem());
+                android.view.ViewGroup indicators = activity.findViewById(R.id.bannerIndicator);
+                for (int i = 0; i < indicators.getChildCount(); i++) {
+                    assertTrue(indicators.getChildAt(i).getWidth() > 0);
+                    assertTrue(indicators.getChildAt(i).getHeight() > 0);
+                }
             });
+            scenario.moveToState(Lifecycle.State.CREATED);
+            scenario.onActivity(activity -> initialPage.set(((ViewPager2) activity.findViewById(R.id.bannerViewPager)).getCurrentItem()));
+            SystemClock.sleep(3600);
+            scenario.onActivity(activity -> assertEquals(initialPage.get(),
+                    ((ViewPager2) activity.findViewById(R.id.bannerViewPager)).getCurrentItem()));
+            scenario.moveToState(Lifecycle.State.RESUMED);
+            SystemClock.sleep(3600);
+            scenario.onActivity(activity -> assertNotEquals(initialPage.get(),
+                    ((ViewPager2) activity.findViewById(R.id.bannerViewPager)).getCurrentItem()));
             java.util.concurrent.atomic.AtomicReference<String> placeId = new java.util.concurrent.atomic.AtomicReference<>();
             scenario.onActivity(activity -> {
                 GridView grid = activity.findViewById(R.id.sectionHomeNature).findViewById(R.id.gridCategoryPlaces);

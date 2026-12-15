@@ -106,15 +106,20 @@ public class HomeFragment extends Fragment {
     }
     private void drawIndicators() {
         if (indicators == null || banners == null) return;
-        indicators.removeAllViews();
+        if (indicators.getChildCount() != banners.getItemCount()) {
+            indicators.removeAllViews();
+            for (int i = 0; i < banners.getItemCount(); i++) {
+                indicators.addView(new View(requireContext()));
+            }
+        }
         show(indicators, banners.getItemCount() > 0);
         for (int i = 0; i < banners.getItemCount(); i++) {
-            View dot = new View(requireContext());
+            View dot = indicators.getChildAt(i);
             int width = getResources().getDimensionPixelSize(i == bannerPage ? R.dimen.indicator_active_width : R.dimen.indicator_size);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width, getResources().getDimensionPixelSize(R.dimen.indicator_size));
             params.setMarginStart(getResources().getDimensionPixelSize(R.dimen.spacing_xs));
             dot.setBackgroundResource(i == bannerPage ? R.drawable.bg_indicator_active : R.drawable.bg_indicator_inactive);
-            indicators.addView(dot, params);
+            dot.setLayoutParams(params);
         }
     }
     @Override public void onResume() { super.onResume(); scheduleBanner(); }

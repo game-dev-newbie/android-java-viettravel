@@ -57,9 +57,30 @@
                         android:background="@drawable/bg_filter_container"
                         android:paddingStart="@dimen/spacing_sm"
                         android:paddingEnd="@dimen/spacing_xl"
-                        android:entries="@array/category_filter_options"
                         android:spinnerMode="dropdown"
                         android:popupBackground="@color/color_surface" />
+                    <ProgressBar
+                        android:id="@+id/progressCategoryFilter"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center_horizontal"
+                        android:contentDescription="@string/loading"
+                        android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/txtCategoryFilterStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.VietTravel.Body"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRetryCategories"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/filter_retry"
+                        android:visibility="gone" />
                 </LinearLayout>
                 <Space
                     android:layout_width="@dimen/spacing_sm"
@@ -83,9 +104,30 @@
                         android:background="@drawable/bg_filter_container"
                         android:paddingStart="@dimen/spacing_sm"
                         android:paddingEnd="@dimen/spacing_xl"
-                        android:entries="@array/province_filter_options"
                         android:spinnerMode="dropdown"
                         android:popupBackground="@color/color_surface" />
+                    <ProgressBar
+                        android:id="@+id/progressProvinceFilter"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center_horizontal"
+                        android:contentDescription="@string/loading"
+                        android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/txtProvinceFilterStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.VietTravel.Body"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRetryProvinces"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_target"
+                        android:text="@string/filter_retry"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
             <com.google.android.material.switchmaterial.SwitchMaterial
@@ -180,6 +222,8 @@
             android:layout_gravity="center"
             android:visibility="gone"
             android:theme="@style/ThemeOverlay.VietTravel.Empty.Results" />
+
+    </FrameLayout>
         <include
             android:id="@+id/exploreErrorState"
             layout="@layout/layout_state_error"
@@ -187,7 +231,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:visibility="gone" />
-    </FrameLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

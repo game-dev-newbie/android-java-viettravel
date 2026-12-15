@@ -17,6 +17,10 @@ public class MainActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         EdgeToEdge.enable(this);
+        androidx.core.view.WindowInsetsControllerCompat barController =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        barController.setAppearanceLightStatusBars(true);
+        barController.setAppearanceLightNavigationBars(true);
         setContentView(R.layout.activity_main);
         navigation = findViewById(R.id.bottomNavigation);
         if (state != null) selected = state.getInt("selected_tab", R.id.nav_home);

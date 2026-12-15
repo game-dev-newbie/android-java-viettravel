@@ -63,4 +63,5 @@
             android:theme="@style/ThemeOverlay.VietTravel.Empty.Favorite"
             tools:visibility="gone" />
     </FrameLayout>
+    <include android:id="@+id/favoriteErrorState" layout="@layout/layout_state_error" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
 </LinearLayout>
