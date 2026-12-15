@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Picasso 2.8 includes a RemoteViews notification overload, but this app
+         only calls into(ImageView). Ignore that unused library call specifically;
+         notification permission findings in application code remain enabled.
+         Remove this exception if Picasso's notification overload is ever used. -->
+    <issue id="NotificationPermission">
+        <ignore regexp=".*usage from com\.squareup\.picasso\.RemoteViewsAction\.NotificationAction.*" />
+    </issue>
+</lint>

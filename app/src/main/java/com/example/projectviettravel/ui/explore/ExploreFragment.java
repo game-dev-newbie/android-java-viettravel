@@ -1,6 +1,5 @@
 package com.example.projectviettravel.ui.explore;
 
-import androidx.lifecycle.ViewModelProvider;
 
 import android.os.Bundle;
 
@@ -16,7 +15,6 @@ import com.example.projectviettravel.R;
 
 public class ExploreFragment extends Fragment {
 
-    private ExploreViewModel mViewModel;
 
     public static ExploreFragment newInstance() {
         return new ExploreFragment();
@@ -28,11 +26,28 @@ public class ExploreFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_explore, container, false);
     }
 
+    private String selectedCategory;
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(ExploreViewModel.class);
-        // TODO: Use the ViewModel
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        if (state != null) selectedCategory = state.getString("category_id");
+        applyCategory(view);
+        getParentFragmentManager().setFragmentResultListener("explore_category", getViewLifecycleOwner(), (key, result) -> {
+            selectedCategory = result.getString("category_id");
+            applyCategory(view);
+        });
+    }
+    private void applyCategory(View view) {
+        String[] ids = {"", "nature", "history", "culture", "beach", "architecture", "ecotourism", "spiritual", "entertainment"};
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i].equals(selectedCategory)) ((android.widget.Spinner) view.findViewById(R.id.spinnerCategory)).setSelection(i);
+        }
+    }
+    public String getSelectedCategoryId() { return selectedCategory; }
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("category_id", selectedCategory);
     }
 
 }

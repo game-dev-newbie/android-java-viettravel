@@ -28,21 +28,53 @@
             app:iconGravity="textEnd"
             app:iconSize="@dimen/icon_small" />
     </LinearLayout>
-    <!-- Two bounded rows. The sp height reserves extra room as system font size increases; no separate nested scroller. -->
-    <GridView
-        android:id="@+id/gridCategoryPlaces"
+    <FrameLayout
+        android:id="@+id/categoryContentContainer"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/home_grid_height"
-        android:numColumns="2"
-        android:stretchMode="columnWidth"
-        android:horizontalSpacing="@dimen/grid_spacing"
-        android:verticalSpacing="@dimen/grid_spacing"
-        android:clipToPadding="false"
-        android:padding="@dimen/spacing_xs"
-        android:scrollbars="none"
-        android:listSelector="@android:color/transparent"
-        tools:listitem="@layout/item_place"
-        tools:itemCount="4"
-        android:nestedScrollingEnabled="false"
-        android:overScrollMode="never" />
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/category_state_min_height">
+        <!-- Runtime measures the actual one/two rows. This initial height is also
+             used by Layout Editor, which does not enforce the adapter's limit. -->
+        <GridView
+            android:id="@+id/gridCategoryPlaces"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/home_grid_height"
+            android:numColumns="2"
+            android:stretchMode="columnWidth"
+            android:horizontalSpacing="@dimen/grid_spacing"
+            android:verticalSpacing="@dimen/grid_spacing"
+            android:clipToPadding="false"
+            android:padding="@dimen/spacing_xs"
+            android:scrollbars="none"
+            android:listSelector="@android:color/transparent"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:listitem="@layout/item_place"
+            tools:itemCount="4" />
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressCategory"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:contentDescription="@string/loading"
+            android:visibility="gone"
+            app:indicatorColor="@color/color_primary" />
+        <include
+            android:id="@+id/categoryEmptyState"
+            layout="@layout/layout_state_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+    <!-- Placed below cached cards on refresh failure, instead of covering them. -->
+    <include
+        android:id="@+id/categoryErrorState"
+        layout="@layout/layout_state_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 </LinearLayout>

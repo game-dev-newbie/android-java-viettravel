@@ -107,4 +107,8 @@
     <plurals name="result_count_format">
         <item quantity="other">%1$d địa điểm</item>
     </plurals>
+    <!-- Configuration for the single Home section in the current implementation stage. -->
+    <string name="home_initial_category_id" translatable="false">nature</string>
+    <string name="home_category_empty_title">Chưa có địa điểm trong danh mục</string>
+    <string name="home_category_empty_message">Các địa điểm mới sẽ xuất hiện tại đây khi được cập nhật.</string>
 </resources>

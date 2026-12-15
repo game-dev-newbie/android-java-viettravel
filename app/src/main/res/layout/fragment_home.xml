@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/screen_padding">
-                <com.google.android.material.card.MaterialCardView
+                <com.google.android.material.card.MaterialCardView android:id="@+id/bannerContainer"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/banner_height"
                     app:cardCornerRadius="@dimen/card_corner_radius"
@@ -51,9 +51,10 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent">
-                        <!-- Static fallback; adapter pages cover it when connected. -->
+
                         <include
                             android:id="@+id/bannerPlaceholder"
+                            android:visibility="gone"
                             layout="@layout/item_banner"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent" />
@@ -64,8 +65,10 @@
                             android:orientation="horizontal"
                             android:background="@color/color_transparent"
                             tools:listitem="@layout/item_banner" />
+                        <ProgressBar android:id="@+id/progressBanner" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:visibility="gone" />
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
+                <include android:id="@+id/bannerErrorState" layout="@layout/layout_state_error" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -119,6 +122,27 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:id="@+id/categorySectionsContainer">
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/progressHome"
+                        android:layout_width="@dimen/touch_target"
+                        android:layout_height="@dimen/touch_target"
+                        android:layout_gravity="center_horizontal"
+                        android:contentDescription="@string/loading"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/color_primary" />
+                    <include
+                        android:id="@+id/homeErrorState"
+                        layout="@layout/layout_state_error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+                    <include
+                        android:id="@+id/homeEmptyState"
+                        layout="@layout/layout_state_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
                     <!-- Resolve repeated child IDs through each section root when wiring adapters. Each adapter supplies at most four places. -->
                     <include
                         android:id="@+id/sectionHomeNature"
@@ -133,6 +157,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:theme="@style/ThemeOverlay.VietTravel.Category.History"
+                        android:visibility="gone"
+                        tools:visibility="visible"
                         android:layout_marginTop="@dimen/spacing_xl" />
                     <include
                         android:id="@+id/sectionHomeBeach"
@@ -140,27 +166,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:theme="@style/ThemeOverlay.VietTravel.Category.Beach"
+                        android:visibility="gone"
+                        tools:visibility="visible"
                         android:layout_marginTop="@dimen/spacing_xl" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progressHome"
-        android:layout_width="@dimen/touch_target"
-        android:layout_height="@dimen/touch_target"
-        android:layout_gravity="center"
-        android:contentDescription="@string/loading"
-        android:indeterminate="true"
-        android:visibility="gone"
-        app:indicatorColor="@color/color_primary" />
-
-    <include
-        android:id="@+id/homeErrorState"
-        layout="@layout/layout_state_error"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone" />
 </FrameLayout>

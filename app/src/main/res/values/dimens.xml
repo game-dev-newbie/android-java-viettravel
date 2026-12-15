@@ -14,6 +14,7 @@
     <dimen name="gallery_height">260dp</dimen>
     <dimen name="place_image_height">128dp</dimen>
     <dimen name="home_grid_height">608sp</dimen>
+    <dimen name="category_state_min_height">160dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="search_bar_height">56dp</dimen>
     <dimen name="icon_size">24dp</dimen>
