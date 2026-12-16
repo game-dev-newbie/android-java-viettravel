@@ -19,7 +19,7 @@ public class FavoriteViewModel extends AndroidViewModel {
         read(old);
     }
     private void read(List<FavoritePlace> old) {
-        repository.getAll(new FavoriteRepository.Callback<List<FavoritePlace>>() {
+        repository.getAll(new FavoriteRepository.FavoriteCallback<List<FavoritePlace>>() {
             @Override public void onSuccess(List<FavoritePlace> rows) {
                 if (!cleared) state.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
             }
@@ -30,7 +30,7 @@ public class FavoriteViewModel extends AndroidViewModel {
         if (cleared || state.getValue().getStatus() == UiState.Status.LOADING) return;
         List<FavoritePlace> old = state.getValue().getData();
         state.setValue(UiState.loading(old));
-        repository.delete(id, new FavoriteRepository.Callback<Boolean>() {
+        repository.delete(id, new FavoriteRepository.FavoriteCallback<Boolean>() {
             @Override public void onSuccess(Boolean ignored) { if (!cleared) read(old); }
             @Override public void onError(String message) { if (!cleared) state.setValue(UiState.error(old, message)); }
         });

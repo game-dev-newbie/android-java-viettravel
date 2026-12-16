@@ -126,7 +126,7 @@ public class ExploreViewModel extends ViewModel {
     private void loadCategories() {
         if (cleared) return;
         categories.setValue(UiState.loading(null));
-        categoryRequest = categoryRepository.getCategories(new CategoryRepository.Listener() {
+        categoryRequest = categoryRepository.getCategories(new CategoryRepository.CategoryCallback() {
             @Override public void onSuccess(List<Category> result) {
                 if (cleared) return;
                 Map<String, Category> valid = new LinkedHashMap<>();
@@ -147,7 +147,7 @@ public class ExploreViewModel extends ViewModel {
     private void loadProvinces() {
         if (cleared) return;
         provinces.setValue(UiState.loading(null));
-        provinceRequest = provinceRepository.getProvinces(new ProvinceRepository.Listener() {
+        provinceRequest = provinceRepository.getProvinces(new ProvinceRepository.ProvinceCallback() {
             @Override public void onSuccess(List<String> result) {
                 if (cleared) return;
                 List<String> rows = Collections.unmodifiableList(new ArrayList<>(result));

@@ -511,7 +511,7 @@ Không trả một danh sách rỗng thay thế cho mọi trường hợp lỗi.
 
 Repository cần cung cấp cho ViewModel đủ thông tin để phân biệt thành công và thất bại.
 
-Có thể sử dụng callback:
+Có thể sử dụng favoriteCallback:
 
 ```java
 interface PlacesCallback {
@@ -526,7 +526,7 @@ interface PlacesCallback {
 }
 ```
 
-Không bắt buộc thay đổi callback hiện có nếu nó đã đáp ứng yêu cầu.
+Không bắt buộc thay đổi favoriteCallback hiện có nếu nó đã đáp ứng yêu cầu.
 
 ### Bước 5. Kiểm tra dữ liệu từ backend
 
@@ -856,7 +856,7 @@ Beach → beach
 
 Khi nhấn View More, MainActivity phải chuyển sang ExploreFragment với Category ID tương ứng.
 
-Ở giai đoạn này, có thể xây dựng callback điều hướng từ Home đến MainActivity; việc áp dụng đầy đủ bộ lọc Explore sẽ hoàn thiện ở giai đoạn Explore.
+Ở giai đoạn này, có thể xây dựng favoriteCallback điều hướng từ Home đến MainActivity; việc áp dụng đầy đủ bộ lọc Explore sẽ hoàn thiện ở giai đoạn Explore.
 
 ## 8.8. Tiêu chí hoàn thành
 
@@ -940,11 +940,11 @@ Quy tắc:
 
 ## 9.6. Bước 5 — Lifecycle
 
-Cần quản lý callback:
+Cần quản lý favoriteCallback:
 
 - Bắt đầu khi Home thực sự hiển thị.
 - Dừng khi Home không còn hiển thị.
-- Hủy callback khi `onDestroyView()`.
+- Hủy favoriteCallback khi `onDestroyView()`.
 - Không tạo nhiều Runnable trùng nhau.
 
 Nếu MainActivity dùng `hide()`/`show()`, cần xử lý thêm trạng thái Fragment bị ẩn vì không thể mặc định `onStop()` luôn chạy khi chuyển tab.
@@ -953,7 +953,7 @@ Nếu MainActivity dùng `hide()`/`show()`, cần xử lý thêm trạng thái F
 
 Nhấn banner mở PlaceDetailActivity bằng Place ID.
 
-Nếu màn hình Detail chưa được triển khai ở giai đoạn này, chỉ hoàn thiện cơ chế callback và Intent với dữ liệu ID phù hợp; không tự ý xây dựng toàn bộ Detail.
+Nếu màn hình Detail chưa được triển khai ở giai đoạn này, chỉ hoàn thiện cơ chế favoriteCallback và Intent với dữ liệu ID phù hợp; không tự ý xây dựng toàn bộ Detail.
 
 ## 9.8. Tiêu chí hoàn thành
 

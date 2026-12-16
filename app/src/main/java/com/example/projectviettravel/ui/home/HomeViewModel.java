@@ -20,8 +20,8 @@ import java.util.Map;
 import retrofit2.Call;
 
 public class HomeViewModel extends ViewModel {
-    static final List<String> CATEGORY_IDS = Collections.unmodifiableList(Arrays.asList("nature", "history", "beach"));
-
+    static final List<String> CATEGORY_IDS = Collections.
+            unmodifiableList(Arrays.asList("nature", "history", "beach"));
     private final PlaceRepository places;
     private final CategoryRepository categories;
     private final MutableLiveData<UiState<Map<String, String>>> catalog = new MutableLiveData<>(UiState.idle());
@@ -66,7 +66,7 @@ public class HomeViewModel extends ViewModel {
     private void loadCatalog() {
         if (cleared) return;
         catalog.setValue(UiState.loading(null));
-        catalogRequest = categories.getCategories(new CategoryRepository.Listener() {
+        catalogRequest = categories.getCategories(new CategoryRepository.CategoryCallback() {
             @Override
             public void onSuccess(List<Category> result) {
                 if (cleared) return;

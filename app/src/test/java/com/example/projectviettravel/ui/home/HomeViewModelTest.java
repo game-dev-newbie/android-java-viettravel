@@ -7,7 +7,9 @@ import androidx.arch.core.executor.TaskExecutor;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelStore;
 
+import com.example.projectviettravel.data.model.Category;
 import com.example.projectviettravel.data.model.Place;
+import com.example.projectviettravel.data.remote.dto.ApiResponse;
 import com.example.projectviettravel.data.remote.dto.PaginatedResponse;
 import com.example.projectviettravel.data.repository.PlaceRepository;
 import com.example.projectviettravel.support.ControllablePlacesService.PendingCall;
@@ -186,7 +188,7 @@ public class HomeViewModelTest {
 
     @Test public void catalogFailureDoesNotBlockBannerAndRetryIsDeduplicated() {
         model.loadHome();
-        categories.listener.onError("Offline");
+        categories.categoryCallback.onError("Offline");
         repository.success(0, places(8));
         assertEquals(5, model.getBanner().getValue().getData().size());
         model.retryCatalog();
@@ -222,12 +224,12 @@ public class HomeViewModelTest {
     }
 
     private static class FakeCategories extends com.example.projectviettravel.data.repository.CategoryRepository {
-        Listener listener;
+        CategoryCallback categoryCallback;
         int count;
         PendingCall call;
         FakeCategories() { super(null); }
-        @Override public Call<?> getCategories(Listener listener) {
-            this.listener = listener;
+        @Override public Call<ApiResponse<List<Category>>> getCategories(CategoryCallback callback) {
+            this.categoryCallback = callback;
             count++;
             call = new PendingCall(null, null, null, null, 1, 4);
             return call;
@@ -238,7 +240,7 @@ public class HomeViewModelTest {
                 com.example.projectviettravel.data.model.Category c = new com.example.projectviettravel.data.model.Category();
                 c.setId(id); c.setName("Title " + id); rows.add(c);
             }
-            listener.onSuccess(rows);
+            categoryCallback.onSuccess(rows);
         }
     }
 

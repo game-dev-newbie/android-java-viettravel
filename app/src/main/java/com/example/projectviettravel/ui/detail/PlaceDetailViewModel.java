@@ -3,6 +3,7 @@ package com.example.projectviettravel.ui.detail;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.*;
 import com.example.projectviettravel.data.model.PlaceDetail;
+import com.example.projectviettravel.data.repository.FavoriteRepository;
 import com.example.projectviettravel.data.repository.PlaceRepository;
 import com.example.projectviettravel.utils.UiState;
 import retrofit2.Call;
@@ -17,8 +18,8 @@ public class PlaceDetailViewModel extends ViewModel {
     private final MutableLiveData<UiState<Boolean>> favorite = new MutableLiveData<>(UiState.idle());
     public LiveData<UiState<Boolean>> getFavoriteState() { return favorite; }
     public void setFavoriteRepository(com.example.projectviettravel.data.repository.FavoriteRepository repository) { favorites = repository; }
-    private com.example.projectviettravel.data.repository.FavoriteRepository.Callback<Boolean> favoriteCallback(Boolean previous) {
-        return new com.example.projectviettravel.data.repository.FavoriteRepository.Callback<Boolean>() {
+    private FavoriteRepository.FavoriteCallback<Boolean> favoriteCallback(Boolean previous) {
+        return new FavoriteRepository.FavoriteCallback<Boolean>() {
             @Override public void onSuccess(Boolean value) { if (!cleared) favorite.setValue(UiState.success(value)); }
             @Override public void onError(String message) { if (!cleared) favorite.setValue(UiState.error(previous, message)); }
         };
@@ -52,7 +53,7 @@ public class PlaceDetailViewModel extends ViewModel {
             state.setValue(UiState.error(null, "Mã địa điểm không hợp lệ.")); return;
         }
         state.setValue(UiState.loading(null));
-        request = repository.getPlaceDetail(placeId, new PlaceRepository.DetailCallback() {
+        request = repository.getPlaceDetail(placeId, new PlaceRepository.PlaceDetailCallback() {
             @Override public void onSuccess(PlaceDetail detail) { if (!cleared) state.setValue(UiState.success(detail)); }
             @Override public void onError(String message) { if (!cleared) state.setValue(UiState.error(null, message)); }
         });

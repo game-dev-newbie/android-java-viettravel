@@ -12,12 +12,12 @@ Các bảng tập trung vào kiểm thử nghiệp vụ; những ca có cùng m�
 |---|---|---|---|
 | UT-01 — Ánh xạ JSON API sang model | 1. Đọc mẫu JSON đã lưu từ API Home.<br>2. Chuyển JSON thành danh sách địa điểm và thông tin phân trang.<br>3. Kiểm tra các trường của địa điểm đầu tiên. | Đọc được 4 địa điểm; địa điểm đầu là Vịnh Hạ Long, thuộc Quảng Ninh; mẫu dữ liệu có trang 1, giới hạn 4, tổng 17 địa điểm và 5 trang. | Đạt — kiểm tra bằng mẫu JSON đã lưu, không gọi API trực tiếp trong unit test. |
 | UT-02 — Gửi đúng tham số và bỏ bộ lọc không dùng | 1. Tạo yêu cầu lấy danh mục `nature`, trang 1, giới hạn 4.<br>2. Để tỉnh/thành và từ khóa là `null`.<br>3. Kiểm tra thêm trường hợp nổi bật OFF và ON. | URL chỉ chứa bộ lọc cần dùng; OFF bỏ tham số `featured`, ON gửi `true`; không gửi `featured=false`. | Đạt. |
-| UT-03 — Nhận dữ liệu và phân trang thành công | 1. Gửi yêu cầu lấy địa điểm.<br>2. Mô phỏng phản hồi thành công có danh sách và thông tin phân trang.<br>3. Kiểm tra callback. | Callback thành công nhận đúng danh sách và thông tin phân trang; callback lỗi không được gọi. | Đạt. |
+| UT-03 — Nhận dữ liệu và phân trang thành công | 1. Gửi yêu cầu lấy địa điểm.<br>2. Mô phỏng phản hồi thành công có danh sách và thông tin phân trang.<br>3. Kiểm tra favoriteCallback. | Callback thành công nhận đúng danh sách và thông tin phân trang; favoriteCallback lỗi không được gọi. | Đạt. |
 | UT-04 — Phân biệt danh sách rỗng với dữ liệu không hợp lệ | 1. Lần lượt mô phỏng danh sách rỗng, body `null`, data `null` và danh sách chứa phần tử `null`.<br>2. Kiểm tra kết quả xử lý. | Danh sách rỗng là phản hồi thành công; các trường hợp dữ liệu không hợp lệ trả lỗi, không chuyển phần tử `null` sang Adapter. | Đạt. |
 | UT-05 — Phản hồi nghiệp vụ thất bại | 1. Mô phỏng body có `success=false` và thông báo lỗi.<br>2. Lặp lại với thông báo chỉ chứa khoảng trắng. | Giữ thông báo hữu ích từ máy chủ và bỏ khoảng trắng thừa; dùng thông báo dự phòng nếu thông báo rỗng. | Đạt. |
-| UT-06 — Lỗi HTTP | 1. Mô phỏng HTTP 404.<br>2. Mô phỏng HTTP 503.<br>3. Kiểm tra callback và thông báo. | Trả lỗi tương ứng; không coi lỗi HTTP là danh sách rỗng; lỗi máy chủ có thông báo phù hợp. | Đạt — mã lỗi máy chủ được mô phỏng trong test hiện có là 503. |
+| UT-06 — Lỗi HTTP | 1. Mô phỏng HTTP 404.<br>2. Mô phỏng HTTP 503.<br>3. Kiểm tra favoriteCallback và thông báo. | Trả lỗi tương ứng; không coi lỗi HTTP là danh sách rỗng; lỗi máy chủ có thông báo phù hợp. | Đạt — mã lỗi máy chủ được mô phỏng trong test hiện có là 503. |
 | UT-07 — Mất kết nối, timeout và JSON sai | 1. Mô phỏng lỗi phân giải tên miền.<br>2. Mô phỏng timeout.<br>3. Mô phỏng JSON không đọc được. | Có thông báo riêng phù hợp từng lỗi; không lộ chi tiết lỗi nội bộ; không chuyển lỗi thành kết quả rỗng. | Đạt — kiểm thử mô phỏng, không tắt mạng của điện thoại. |
-| UT-08 — Hủy yêu cầu không phát sinh kết quả muộn | 1. Gửi yêu cầu rồi hủy.<br>2. Cho nguồn dữ liệu trả thành công hoặc thất bại sau khi hủy. | Không gọi callback thành công hoặc lỗi của yêu cầu đã hủy. | Đạt. |
+| UT-08 — Hủy yêu cầu không phát sinh kết quả muộn | 1. Gửi yêu cầu rồi hủy.<br>2. Cho nguồn dữ liệu trả thành công hoặc thất bại sau khi hủy. | Không gọi favoriteCallback thành công hoặc lỗi của yêu cầu đã hủy. | Đạt. |
 
 ### 1.2. Home
 
@@ -28,11 +28,11 @@ Các bảng tập trung vào kiểm thử nghiệp vụ; những ca có cùng m�
 | UT-11 — Giữ dữ liệu khi đăng ký quan sát lại | 1. Tải thành công danh sách có dữ liệu hoặc danh sách rỗng.<br>2. Gỡ rồi đăng ký lại observer.<br>3. Gọi tải ban đầu lần nữa. | Giữ nguyên dữ liệu hoặc trạng thái rỗng; không gửi yêu cầu tải lại không cần thiết. | Đạt — kiểm tra ở mức ViewModel. |
 | UT-12 — Thử lại sau lỗi lần đầu | 1. Tải danh mục và mô phỏng lỗi.<br>2. Gọi tải ban đầu lại.<br>3. Gọi Retry và mô phỏng thành công. | Không tự tải lặp sau lỗi; Retry tạo yêu cầu mới; trạng thái chuyển về thành công khi nhận dữ liệu. | Đạt. |
 | UT-13 — Giữ dữ liệu cũ khi tải lại bị lỗi | 1. Tải thành công 4 địa điểm.<br>2. Tải lại và mô phỏng timeout.<br>3. Thử lại với phản hồi rỗng. | Dữ liệu cũ còn trong lúc tải lại và khi lỗi; phản hồi rỗng thành công mới chuyển sang trạng thái rỗng. | Đạt. |
-| UT-14 — Giới hạn số card của một danh mục | 1. Cho nguồn dữ liệu trả về 6 địa điểm.<br>2. Kiểm tra danh sách Home nhận được.<br>3. Thay đổi danh sách đầu vào sau callback. | Home chỉ giữ 4 địa điểm; không sửa danh sách đầu vào; thay đổi đầu vào không làm mất dữ liệu đã giữ. | Đạt. |
+| UT-14 — Giới hạn số card của một danh mục | 1. Cho nguồn dữ liệu trả về 6 địa điểm.<br>2. Kiểm tra danh sách Home nhận được.<br>3. Thay đổi danh sách đầu vào sau favoriteCallback. | Home chỉ giữ 4 địa điểm; không sửa danh sách đầu vào; thay đổi đầu vào không làm mất dữ liệu đã giữ. | Đạt. |
 | UT-15 — Ba danh mục tải độc lập | 1. Trả về ba danh mục Thiên nhiên, Lịch sử và Biển đảo.<br>2. Cho hai danh mục thành công, một danh mục lỗi.<br>3. Thử lại danh mục lỗi. | Mỗi danh mục có trạng thái riêng; lỗi một mục không làm mất dữ liệu mục khác; Retry chỉ tải mục được yêu cầu. | Đạt. |
 | UT-16 — Danh mục bị thiếu và lỗi danh sách danh mục | 1. Mô phỏng API chỉ trả về Biển đảo.<br>2. Ở trường hợp khác, cho tải danh mục lỗi nhưng banner thành công.<br>3. Thử lại tải danh mục liên tục. | Không tải địa điểm cho danh mục không có; banner vẫn có dữ liệu khi danh mục lỗi; không gửi Retry trùng khi đang tải. | Đạt. |
 | UT-17 — Banner có 0, 1, 5 hoặc nhiều hơn 5 địa điểm | 1. Lần lượt trả về các danh sách banner rỗng, một phần tử và năm phần tử.<br>2. Kiểm tra thêm phản hồi có tám phần tử. | Phân biệt đúng trạng thái rỗng và thành công; banner giữ tối đa 5 địa điểm; kết quả rỗng được lưu lại. | Đạt. |
-| UT-18 — Đóng HomeViewModel và phản hồi đến muộn | 1. Bắt đầu tải banner, danh mục và các section.<br>2. Xóa ViewModel khỏi ViewModelStore.<br>3. Trả callback sau khi ViewModel đã đóng. | Các yêu cầu đang giữ được hủy; callback muộn không thay đổi trạng thái. | Đạt. |
+| UT-18 — Đóng HomeViewModel và phản hồi đến muộn | 1. Bắt đầu tải banner, danh mục và các section.<br>2. Xóa ViewModel khỏi ViewModelStore.<br>3. Trả favoriteCallback sau khi ViewModel đã đóng. | Các yêu cầu đang giữ được hủy; favoriteCallback muộn không thay đổi trạng thái. | Đạt. |
 
 ### 1.3. Khám phá: bộ lọc và phân trang
 
@@ -55,7 +55,7 @@ Các bảng tập trung vào kiểm thử nghiệp vụ; những ca có cùng m�
 |---|---|---|---|
 | UT-29 — Mã địa điểm không hợp lệ | 1. Yêu cầu tải chi tiết với ID chỉ chứa khoảng trắng.<br>2. Kiểm tra số yêu cầu và trạng thái. | Không gọi Repository; chuyển sang trạng thái lỗi. | Đạt. |
 | UT-30 — Retry cùng địa điểm và chống tải trùng | 1. Gọi tải cùng ID nhiều lần.<br>2. Mô phỏng lỗi.<br>3. Gọi Retry nhiều lần khi đang tải. | Không gửi yêu cầu trùng; Retry vẫn dùng ID ban đầu. | Đạt. |
-| UT-31 — Giữ chi tiết có trường nullable và bỏ callback muộn | 1. Trả model chi tiết có các trường chưa được gán.<br>2. Gọi tải lại cùng ID.<br>3. Đóng ViewModel rồi trả lỗi muộn. | Giữ model đã nhận; không tải lại không cần thiết; hủy yêu cầu đang giữ; lỗi muộn không xóa dữ liệu. | Đạt — kiểm tra tầng ViewModel, không khẳng định đã kiểm tra mọi cách ẩn section trên giao diện. |
+| UT-31 — Giữ chi tiết có trường nullable và bỏ favoriteCallback muộn | 1. Trả model chi tiết có các trường chưa được gán.<br>2. Gọi tải lại cùng ID.<br>3. Đóng ViewModel rồi trả lỗi muộn. | Giữ model đã nhận; không tải lại không cần thiết; hủy yêu cầu đang giữ; lỗi muộn không xóa dữ liệu. | Đạt — kiểm tra tầng ViewModel, không khẳng định đã kiểm tra mọi cách ẩn section trên giao diện. |
 
 ### 1.5. Tìm kiếm
 

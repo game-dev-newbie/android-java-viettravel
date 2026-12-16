@@ -3,6 +3,7 @@ package com.example.projectviettravel.ui.explore;
 import androidx.arch.core.executor.*;
 import androidx.lifecycle.*;
 import com.example.projectviettravel.data.model.Category;
+import com.example.projectviettravel.data.remote.dto.ApiResponse;
 import com.example.projectviettravel.data.repository.*;
 import com.example.projectviettravel.support.ControllablePlacesService.PendingCall;
 import com.example.projectviettravel.utils.UiState;
@@ -34,30 +35,30 @@ public class ExploreViewModelTest {
     @Test public void loadsIndependentlyAndRetriesOnlyFailedSource() {
         model.loadFilters(); model.loadFilters();
         assertEquals(1, categories.count); assertEquals(1, provinces.count);
-        categories.listener.onError("Offline");
-        provinces.listener.onSuccess(Arrays.asList("Huế", "Đà Nẵng"));
+        categories.categoryCallback.onError("Offline");
+        provinces.provinceCallback.onSuccess(Arrays.asList("Huế", "Đà Nẵng"));
         assertEquals(UiState.Status.ERROR, model.getCategories().getValue().getStatus());
         assertEquals(UiState.Status.SUCCESS, model.getProvinces().getValue().getStatus());
         model.retryCategories(); model.retryCategories(); model.retryProvinces();
         assertEquals(2, categories.count); assertEquals(1, provinces.count);
-        categories.listener.onSuccess(Collections.singletonList(category("history", "Lịch sử")));
+        categories.categoryCallback.onSuccess(Collections.singletonList(category("history", "Lịch sử")));
         assertEquals(UiState.Status.SUCCESS, model.getCategories().getValue().getStatus());
     }
     @Test public void provinceErrorDoesNotDiscardCategoryOrSelection() {
         model.loadFilters();
-        categories.listener.onSuccess(Collections.singletonList(category("nature", "Thiên nhiên")));
+        categories.categoryCallback.onSuccess(Collections.singletonList(category("nature", "Thiên nhiên")));
         model.setCategoryId("nature");
-        provinces.listener.onError("Timeout");
+        provinces.provinceCallback.onError("Timeout");
         model.retryProvinces();
         assertEquals("nature", model.getCategoryId());
         assertEquals(1, categories.count); assertEquals(2, provinces.count);
     }
     @Test public void bothErrorsCanRetryAndEmptyResponsesAreCached() {
         model.loadFilters();
-        categories.listener.onError("Offline"); provinces.listener.onError("Offline");
+        categories.categoryCallback.onError("Offline"); provinces.provinceCallback.onError("Offline");
         model.retryCategories(); model.retryProvinces();
-        categories.listener.onSuccess(Collections.emptyList());
-        provinces.listener.onSuccess(Collections.emptyList());
+        categories.categoryCallback.onSuccess(Collections.emptyList());
+        provinces.provinceCallback.onSuccess(Collections.emptyList());
         model.loadFilters();
         assertEquals(2, categories.count); assertEquals(2, provinces.count);
         assertEquals(UiState.Status.EMPTY, model.getCategories().getValue().getStatus());
@@ -67,7 +68,7 @@ public class ExploreViewModelTest {
         model.setCategoryId("beach");
         model.loadFilters();
         assertEquals("beach", model.getCategoryId());
-        categories.listener.onSuccess(Arrays.asList(category("beach", "Biển đảo"), category("nature", "Thiên nhiên")));
+        categories.categoryCallback.onSuccess(Arrays.asList(category("beach", "Biển đảo"), category("nature", "Thiên nhiên")));
         assertEquals("beach", model.getCategoryId());
         model.setCategoryId("missing");
         assertNull(model.getCategoryId());
@@ -83,12 +84,12 @@ public class ExploreViewModelTest {
     @Test public void removedSelectionsClearAfterSuccessfulCatalogResponse() {
         model.setCategoryId("removed"); model.setProvince("Removed");
         model.loadFilters();
-        categories.listener.onSuccess(Collections.emptyList()); provinces.listener.onSuccess(Collections.emptyList());
+        categories.categoryCallback.onSuccess(Collections.emptyList()); provinces.provinceCallback.onSuccess(Collections.emptyList());
         assertNull(model.getCategoryId()); assertNull(model.getProvince());
     }
     @Test public void invalidCategoriesAreIgnoredAndDuplicatesCollapsed() {
         model.loadFilters();
-        categories.listener.onSuccess(Arrays.asList(null, category(null, "Invalid"), category("x", ""),
+        categories.categoryCallback.onSuccess(Arrays.asList(null, category(null, "Invalid"), category("x", ""),
                 category("nature", "Nature"), category("nature", "Thiên nhiên")));
         assertEquals(1, model.getCategories().getValue().getData().size());
     }
@@ -96,7 +97,7 @@ public class ExploreViewModelTest {
         model.loadFilters();
         store.clear();
         assertTrue(categories.call.isCanceled()); assertTrue(provinces.call.isCanceled());
-        categories.listener.onSuccess(Collections.emptyList()); provinces.listener.onError("Late");
+        categories.categoryCallback.onSuccess(Collections.emptyList()); provinces.provinceCallback.onError("Late");
         assertEquals(UiState.Status.LOADING, model.getCategories().getValue().getStatus());
         assertEquals(UiState.Status.LOADING, model.getProvinces().getValue().getStatus());
         model.loadFilters(); assertEquals(1, categories.count); assertEquals(1, provinces.count);
@@ -167,17 +168,17 @@ public class ExploreViewModelTest {
         Category result = new Category(); result.setId(id); result.setName(name); return result;
     }
     private static class Categories extends CategoryRepository {
-        Listener listener; int count; PendingCall call;
+        CategoryCallback categoryCallback; int count; PendingCall call;
         Categories() { super(null); }
-        @Override public Call<?> getCategories(Listener listener) {
-            this.listener = listener; count++; call = new PendingCall(null,null,null,null,1,4); return call;
+        @Override public Call<ApiResponse<List<Category>>> getCategories(CategoryCallback callback) {
+            this.categoryCallback = callback; count++; call = new PendingCall(null,null,null,null,1,4); return call;
         }
     }
     private static class Provinces extends ProvinceRepository {
-        Listener listener; int count; PendingCall call;
+        ProvinceCallback provinceCallback; int count; PendingCall call;
         Provinces() { super(null); }
-        @Override public Call<?> getProvinces(Listener listener) {
-            this.listener = listener; count++; call = new PendingCall(null,null,null,null,1,4); return call;
+        @Override public Call<ApiResponse<List<String>>> getProvinces(ProvinceCallback callback) {
+            this.provinceCallback = callback; count++; call = new PendingCall(null,null,null,null,1,4); return call;
         }
     }
 }

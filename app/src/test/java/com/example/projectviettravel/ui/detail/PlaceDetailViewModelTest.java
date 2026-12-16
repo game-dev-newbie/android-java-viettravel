@@ -1,6 +1,8 @@
 package com.example.projectviettravel.ui.detail;
 import androidx.arch.core.executor.*;
 import androidx.lifecycle.*;
+
+import com.example.projectviettravel.data.remote.dto.ApiResponse;
 import com.example.projectviettravel.data.repository.PlaceRepository;
 import com.example.projectviettravel.data.model.PlaceDetail;
 import com.example.projectviettravel.support.ControllablePlacesService.PendingCall;
@@ -40,9 +42,9 @@ public class PlaceDetailViewModelTest {
         repository.callback.onError("Late"); assertSame(detail, model.getState().getValue().getData());
     }
     static class Fake extends PlaceRepository {
-        DetailCallback callback; PendingCall call; int count; String id;
+        PlaceDetailCallback callback; PendingCall call; int count; String id;
         Fake() { super(null); }
-        @Override public Call<?> getPlaceDetail(String id, DetailCallback callback) {
+        @Override public Call<ApiResponse<PlaceDetail>> getPlaceDetail(String id, PlaceDetailCallback callback) {
             this.id=id; this.callback=callback; count++;
             call = new PendingCall(null,null,null,null,1,4); return call;
         }
