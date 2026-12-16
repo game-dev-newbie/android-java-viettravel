@@ -12,36 +12,74 @@ public class FavoriteGridAdapter extends BaseAdapter {
     private final Consumer<FavoritePlace> open, remove;
     private final List<FavoritePlace> rows = new ArrayList<>();
     private final Object tag = new Object();
+    private final Picasso picasso;
     private boolean busy;
     public FavoriteGridAdapter(Context context, Consumer<FavoritePlace> open, Consumer<FavoritePlace> remove) {
-        inflater = LayoutInflater.from(context); this.open = open; this.remove = remove;
+        inflater = LayoutInflater.from(context);
+        this.open = open;
+        this.remove = remove;
+        picasso = Picasso.get();
     }
     public void setData(List<FavoritePlace> data, boolean busy) {
-        rows.clear(); if (data != null) rows.addAll(data); this.busy = busy; notifyDataSetChanged();
+        rows.clear();
+        if (data != null) {
+            rows.addAll(data);
+        }
+        this.busy = busy;
+        notifyDataSetChanged();
     }
+    @Override
     public int getCount() { return rows.size(); }
+
+    @Override
     public FavoritePlace getItem(int position) { return rows.get(position); }
+
+    @Override
     public long getItemId(int position) { return position; }
-    public View getView(int position, View view, ViewGroup parent) {
-        Holder h;
-        if (view == null) { view = inflater.inflate(R.layout.item_favorite_place, parent, false); h = new Holder(view); view.setTag(h); }
-        else h = (Holder) view.getTag();
+
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+        if (convertView == null) {
+            convertView = inflater.inflate(R.layout.item_favorite_place, parent, false);
+            holder = new ViewHolder(convertView);
+            convertView.setTag(holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
+        }
         FavoritePlace p = getItem(position);
-        h.name.setText(p.getName()); h.province.setText(p.getProvince()); h.description.setText(p.getShortDescription());
-        Picasso.get().cancelRequest(h.image); h.image.setImageResource(R.drawable.ic_placeholder);
-        if (p.getThumbnailUrl() != null && !p.getThumbnailUrl().trim().isEmpty())
-            Picasso.get().load(p.getThumbnailUrl().trim()).tag(tag).placeholder(R.drawable.ic_placeholder).error(R.drawable.ic_error).fit().centerCrop().into(h.image);
-        view.setOnClickListener(v -> open.accept(p));
-        h.remove.setEnabled(!busy); h.remove.setOnClickListener(v -> remove.accept(p));
-        return view;
+
+        holder.txtFavoriteName.setText(p.getName());
+        holder.txtFavoriteProvince.setText(p.getProvince());
+        holder.txtFavoriteDescription.setText(p.getShortDescription());
+        picasso.cancelRequest(holder.imgFavoriteThumbnail);
+        holder.imgFavoriteThumbnail.setImageResource(R.drawable.ic_placeholder);
+
+        if (p.getThumbnailUrl() != null && !p.getThumbnailUrl().trim().isEmpty()) {
+            picasso.load(p.getThumbnailUrl().trim())
+                    .tag(tag)
+                    .placeholder(R.drawable.ic_placeholder)
+                    .error(R.drawable.ic_error)
+                    .fit()
+                    .centerCrop()
+                    .into(holder.imgFavoriteThumbnail);
+        }
+        convertView.setOnClickListener(v -> open.accept(p));
+        holder.btnRemoveFavorite.setEnabled(!busy);
+        holder.btnRemoveFavorite.setOnClickListener(v -> remove.accept(p));
+        return convertView;
     }
     public void dispose() { Picasso.get().cancelTag(tag); }
-    private static class Holder {
-        ImageView image; TextView name, province, description; View remove;
-        Holder(View view) {
-            image = view.findViewById(R.id.imgFavoriteThumbnail); name = view.findViewById(R.id.txtFavoriteName);
-            province = view.findViewById(R.id.txtFavoriteProvince); description = view.findViewById(R.id.txtFavoriteDescription);
-            remove = view.findViewById(R.id.btnRemoveFavorite);
+    private static class ViewHolder {
+        ImageView imgFavoriteThumbnail;
+        TextView txtFavoriteName, txtFavoriteProvince, txtFavoriteDescription;
+        View btnRemoveFavorite;
+        ViewHolder(View convertView) {
+            imgFavoriteThumbnail = convertView.findViewById(R.id.imgFavoriteThumbnail);
+            txtFavoriteName = convertView.findViewById(R.id.txtFavoriteName);
+            txtFavoriteProvince = convertView.findViewById(R.id.txtFavoriteProvince);
+            txtFavoriteDescription = convertView.findViewById(R.id.txtFavoriteDescription);
+            btnRemoveFavorite = convertView.findViewById(R.id.btnRemoveFavorite);
         }
     }
 }

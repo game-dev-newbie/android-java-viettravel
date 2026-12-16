@@ -14,7 +14,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 public class MainActivity extends AppCompatActivity {
     private BottomNavigationView navigation;
     private int selected = R.id.nav_home;
-    @Override protected void onCreate(Bundle state) {
+    @Override
+    protected void onCreate(Bundle state) {
         super.onCreate(state);
         EdgeToEdge.enable(this);
         androidx.core.view.WindowInsetsControllerCompat barController =
@@ -22,10 +23,17 @@ public class MainActivity extends AppCompatActivity {
         barController.setAppearanceLightStatusBars(true);
         barController.setAppearanceLightNavigationBars(true);
         setContentView(R.layout.activity_main);
+
         navigation = findViewById(R.id.bottomNavigation);
-        if (state != null) selected = state.getInt("selected_tab", R.id.nav_home);
+        if (state != null) {
+            selected = state.getInt("selected_tab", R.id.nav_home);
+        }
+
         navigation.setSelectedItemId(selected);
-        navigation.setOnItemSelectedListener(item -> { selectTab(item.getItemId()); return true; });
+        navigation.setOnItemSelectedListener(item -> {
+            selectTab(item.getItemId());
+            return true;
+        });
         selectTab(selected);
     }
     private void selectTab(int id) {
@@ -34,13 +42,23 @@ public class MainActivity extends AppCompatActivity {
         Fragment target = manager.findFragmentByTag(tag);
         FragmentTransaction transaction = manager.beginTransaction();
         if (target == null) {
-            target = id == R.id.nav_explore ? new ExploreFragment() : id == R.id.nav_favorite ? new FavoriteFragment() : new HomeFragment();
+            target = id == R.id.nav_explore
+                    ? new ExploreFragment()
+                    : id == R.id.nav_favorite
+                      ? new FavoriteFragment()
+                      : new HomeFragment();
             transaction.add(R.id.fragmentContainer, target, tag);
         }
         for (Fragment fragment : manager.getFragments()) {
-            if (fragment != target) transaction.hide(fragment).setMaxLifecycle(fragment, Lifecycle.State.STARTED);
+            if (fragment != target) {
+                transaction.hide(fragment)
+                        .setMaxLifecycle(fragment, Lifecycle.State.STARTED);
+            }
         }
-        transaction.show(target).setMaxLifecycle(target, Lifecycle.State.RESUMED).setPrimaryNavigationFragment(target).commitNow();
+        transaction.show(target)
+                .setMaxLifecycle(target, Lifecycle.State.RESUMED)
+                .setPrimaryNavigationFragment(target)
+                .commitNow();
         selected = id;
     }
     public void openExplore(String categoryId) {
@@ -49,7 +67,8 @@ public class MainActivity extends AppCompatActivity {
         getSupportFragmentManager().setFragmentResult("explore_category", result);
         navigation.setSelectedItemId(R.id.nav_explore);
     }
-    @Override protected void onSaveInstanceState(Bundle out) {
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
         out.putInt("selected_tab", selected);
         super.onSaveInstanceState(out);
     }

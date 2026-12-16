@@ -37,12 +37,12 @@ public class ExploreViewModelTest {
         assertEquals(1, categories.count); assertEquals(1, provinces.count);
         categories.categoryCallback.onError("Offline");
         provinces.provinceCallback.onSuccess(Arrays.asList("Huế", "Đà Nẵng"));
-        assertEquals(UiState.Status.ERROR, model.getCategories().getValue().getStatus());
-        assertEquals(UiState.Status.SUCCESS, model.getProvinces().getValue().getStatus());
+        assertEquals(UiState.Status.ERROR, model.getCategoriesState().getValue().getStatus());
+        assertEquals(UiState.Status.SUCCESS, model.getProvincesState().getValue().getStatus());
         model.retryCategories(); model.retryCategories(); model.retryProvinces();
         assertEquals(2, categories.count); assertEquals(1, provinces.count);
         categories.categoryCallback.onSuccess(Collections.singletonList(category("history", "Lịch sử")));
-        assertEquals(UiState.Status.SUCCESS, model.getCategories().getValue().getStatus());
+        assertEquals(UiState.Status.SUCCESS, model.getCategoriesState().getValue().getStatus());
     }
     @Test public void provinceErrorDoesNotDiscardCategoryOrSelection() {
         model.loadFilters();
@@ -61,8 +61,8 @@ public class ExploreViewModelTest {
         provinces.provinceCallback.onSuccess(Collections.emptyList());
         model.loadFilters();
         assertEquals(2, categories.count); assertEquals(2, provinces.count);
-        assertEquals(UiState.Status.EMPTY, model.getCategories().getValue().getStatus());
-        assertEquals(UiState.Status.EMPTY, model.getProvinces().getValue().getStatus());
+        assertEquals(UiState.Status.EMPTY, model.getCategoriesState().getValue().getStatus());
+        assertEquals(UiState.Status.EMPTY, model.getProvincesState().getValue().getStatus());
     }
     @Test public void incomingIdWaitsForApiAndUsesIdInsteadOfLabelOrPosition() {
         model.setCategoryId("beach");
@@ -91,15 +91,15 @@ public class ExploreViewModelTest {
         model.loadFilters();
         categories.categoryCallback.onSuccess(Arrays.asList(null, category(null, "Invalid"), category("x", ""),
                 category("nature", "Nature"), category("nature", "Thiên nhiên")));
-        assertEquals(1, model.getCategories().getValue().getData().size());
+        assertEquals(1, model.getCategoriesState().getValue().getData().size());
     }
     @Test public void clearingCancelsBothSourcesAndRejectsLateResults() {
         model.loadFilters();
         store.clear();
         assertTrue(categories.call.isCanceled()); assertTrue(provinces.call.isCanceled());
         categories.categoryCallback.onSuccess(Collections.emptyList()); provinces.provinceCallback.onError("Late");
-        assertEquals(UiState.Status.LOADING, model.getCategories().getValue().getStatus());
-        assertEquals(UiState.Status.LOADING, model.getProvinces().getValue().getStatus());
+        assertEquals(UiState.Status.LOADING, model.getCategoriesState().getValue().getStatus());
+        assertEquals(UiState.Status.LOADING, model.getProvincesState().getValue().getStatus());
         model.loadFilters(); assertEquals(1, categories.count); assertEquals(1, provinces.count);
     }
 
@@ -120,7 +120,7 @@ public class ExploreViewModelTest {
         model.setCategoryId("nature"); model.reset();
         assertNull(places.calls.get(0).category); assertNull(places.calls.get(0).featured);
         places.callbacks.get(0).onSuccess(Collections.emptyList(), null);
-        assertEquals(UiState.Status.EMPTY, model.getResults().getValue().getStatus());
+        assertEquals(UiState.Status.EMPTY, model.getPlacesState().getValue().getStatus());
         model.loadInitialResults(); assertEquals(1, places.calls.size());
     }
     @Test public void newHomeCategoryCancelsOldRequestAndIgnoresLateResponse() {
@@ -128,7 +128,7 @@ public class ExploreViewModelTest {
         assertTrue(places.calls.get(0).isCanceled());
         places.callbacks.get(1).onSuccess(Collections.emptyList(), null);
         places.callbacks.get(0).onError("Late");
-        assertEquals(UiState.Status.EMPTY, model.getResults().getValue().getStatus());
+        assertEquals(UiState.Status.EMPTY, model.getPlacesState().getValue().getStatus());
         assertEquals("beach", places.calls.get(1).category);
     }
 
@@ -140,7 +140,7 @@ public class ExploreViewModelTest {
         model.next(); model.next();
         assertEquals(2, places.calls.size());
         places.callbacks.get(1).onError("Offline");
-        assertEquals(1, model.getDisplayedPage()); assertEquals(1, model.getResults().getValue().getData().size());
+        assertEquals(1, model.getDisplayedPage()); assertEquals(1, model.getPlacesState().getValue().getData().size());
         model.retryResults(); assertEquals(Integer.valueOf(2), places.calls.get(2).page);
         places.callbacks.get(2).onSuccess(Collections.emptyList(), metadata);
         assertEquals(2, model.getDisplayedPage());

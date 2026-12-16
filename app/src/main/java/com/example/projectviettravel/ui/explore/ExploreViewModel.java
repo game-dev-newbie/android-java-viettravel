@@ -17,26 +17,44 @@ public class ExploreViewModel extends ViewModel {
     private final SavedStateHandle saved;
     private final CategoryRepository categoryRepository;
     private final ProvinceRepository provinceRepository;
-    private final MutableLiveData<UiState<List<Category>>> categories = new MutableLiveData<>(UiState.idle());
-    private final MutableLiveData<UiState<List<String>>> provinces = new MutableLiveData<>(UiState.idle());
+    private final MutableLiveData<UiState<List<Category>>> categoriesState = new MutableLiveData<>(UiState.idle());
+    private final MutableLiveData<UiState<List<String>>> provincesState = new MutableLiveData<>(UiState.idle());
     private Call<?> categoryRequest, provinceRequest;
     private boolean cleared;
-    private PlaceRepository places;
+    private PlaceRepository placeRepository;
     private Call<?> resultsRequest;
     private int generation, requestedPage = 1, displayedPage;
     private Pagination pagination;
-    private final MutableLiveData<UiState<List<Place>>> results = new MutableLiveData<>(UiState.idle());
-    public ExploreViewModel(SavedStateHandle saved, CategoryRepository categories, ProvinceRepository provinces, PlaceRepository places) {
-        this(saved, categories, provinces);
-        this.places = places;
+    private final MutableLiveData<UiState<List<Place>>> placesState = new MutableLiveData<>(UiState.idle());
+    public ExploreViewModel(SavedStateHandle saved, CategoryRepository categoriesState, ProvinceRepository provincesState, PlaceRepository placeRepository) {
+        this(saved, categoriesState, provincesState);
+        this.placeRepository = placeRepository;
     }
-    public LiveData<UiState<List<Place>>> getResults() { return results; }
+    public ExploreViewModel(SavedStateHandle saved, CategoryRepository categoriesState, ProvinceRepository provincesState) {
+        this.saved = saved;
+        categoryRepository = categoriesState;
+        provinceRepository = provincesState;
+    }
+    public LiveData<UiState<List<Category>>> getCategoriesState() { return categoriesState; }
+    public LiveData<UiState<List<String>>> getProvincesState() { return provincesState; }
+    public LiveData<String> getCategorySelection() { return saved.getLiveData("draft_category", null); }
+    public LiveData<String> getProvinceSelection() { return saved.getLiveData("draft_province", null); }
+    public String getCategoryId() { return saved.get("draft_category"); }
+    public String getProvince() { return saved.get("draft_province"); }
+    public Boolean getFeatured() { return Boolean.TRUE.equals(saved.get("draft_featured")) ? Boolean.TRUE : null; }
+    public void setCategoryId(String value) {
+        saved.set("draft_category", value);
+        if (categoriesState.getValue().getData() != null) validateCategory();
+    }
+    public void setProvince(String value) { saved.set("draft_province", value); }
+    public void setFeatured(boolean value) { saved.set("draft_featured", value ? Boolean.TRUE : null); }
+    public LiveData<UiState<List<Place>>> getPlacesState() { return placesState; }
     public int getDisplayedPage() { return displayedPage; }
     public int getTotalPages() { return pagination == null ? 0 : pagination.getTotalPages(); }
     public int getTotalItems() { return pagination == null ? 0 : pagination.getTotalItems(); }
-    public boolean isLoading() { return results.getValue().getStatus() == UiState.Status.LOADING; }
+    public boolean isLoading() { return placesState.getValue().getStatus() == UiState.Status.LOADING; }
     public void loadInitialResults() {
-        if (results.getValue().getStatus() == UiState.Status.IDLE)
+        if (placesState.getValue().getStatus() == UiState.Status.IDLE)
             requestPage(saved.get("result_page") == null ? 1 : saved.get("result_page"), false);
     }
     public void apply() {
@@ -50,82 +68,83 @@ public class ExploreViewModel extends ViewModel {
         requestPage(1, false);
     }
     public void openCategory(String id) {
-        setCategoryId(id); setProvince(null); setFeatured(false);
+        setCategoryId(id);
+        setProvince(null);
+        setFeatured(false);
         applyDraft();
     }
     public void reset() {
         if (isLoading()) return;
-        setCategoryId(null); setProvince(null); setFeatured(false); applyDraft();
+        setCategoryId(null);
+        setProvince(null);
+        setFeatured(false);
+        applyDraft();
     }
-    public boolean canNext() { return !isLoading() && pagination != null && pagination.isHasNextPage() && displayedPage < pagination.getTotalPages(); }
+    public boolean canNext() {
+        return !isLoading()
+                && pagination != null
+                && pagination.isHasNextPage()
+                && displayedPage < pagination.getTotalPages();
+    }
     public boolean canPrevious() { return !isLoading() && displayedPage > 1; }
     public void next() { if (canNext()) requestPage(displayedPage + 1, true); }
     public void previous() { if (canPrevious()) requestPage(displayedPage - 1, true); }
     public void retryResults() {
-        if (results.getValue().getStatus() == UiState.Status.ERROR) requestPage(requestedPage, true);
+        if (placesState.getValue().getStatus() == UiState.Status.ERROR)
+            requestPage(requestedPage, true);
     }
     private void requestPage(int page, boolean retain) {
         if (cleared) return;
         int version = ++generation;
         if (resultsRequest != null) resultsRequest.cancel();
         requestedPage = page;
-        List<Place> old = retain ? results.getValue().getData() : null;
+        List<Place> old = retain ? placesState.getValue().getData() : null;
         if (!retain) { displayedPage = 0; pagination = null; }
         saved.set("result_page", page);
-        results.setValue(UiState.loading(old));
-        Call<?> call = places.getPlaces(saved.get("applied_category"), saved.get("applied_province"), null,
-                saved.get("applied_featured"), page, 4, new PlaceRepository.PlacesCallback() {
+        placesState.setValue(UiState.loading(old));
+
+        Call<?> call = placeRepository.getPlaces(
+                saved.get("applied_category"),
+                saved.get("applied_province"),
+                null,
+                saved.get("applied_featured"),
+                page,
+                4,
+                new PlaceRepository.PlacesCallback() {
             @Override public void onSuccess(List<Place> rows, Pagination metadata) {
                 if (cleared || version != generation) return;
-                displayedPage = page; pagination = metadata;
-                List<Place> limited = Collections.unmodifiableList(new ArrayList<>(rows.subList(0, Math.min(4, rows.size()))));
-                results.setValue(limited.isEmpty() ? UiState.empty(limited) : UiState.success(limited));
+                displayedPage = page;
+                pagination = metadata;
+                List<Place> limited = Collections.unmodifiableList(
+                        new ArrayList<>(rows.subList(0, Math.min(4, rows.size()))));
+                placesState.setValue(limited.isEmpty() ? UiState.empty(limited) : UiState.success(limited));
             }
             @Override public void onError(String message) {
-                if (!cleared && version == generation) results.setValue(UiState.error(old, message));
+                if (!cleared && version == generation) placesState.setValue(UiState.error(old, message));
             }
         });
         if (cleared || version != generation) call.cancel(); else resultsRequest = call;
     }
-
-    public ExploreViewModel(SavedStateHandle saved, CategoryRepository categories, ProvinceRepository provinces) {
-        this.saved = saved;
-        categoryRepository = categories;
-        provinceRepository = provinces;
-    }
-    public LiveData<UiState<List<Category>>> getCategories() { return categories; }
-    public LiveData<UiState<List<String>>> getProvinces() { return provinces; }
-    public LiveData<String> getCategorySelection() { return saved.getLiveData("draft_category", null); }
-    public LiveData<String> getProvinceSelection() { return saved.getLiveData("draft_province", null); }
-    public String getCategoryId() { return saved.get("draft_category"); }
-    public String getProvince() { return saved.get("draft_province"); }
-    public Boolean getFeatured() { return Boolean.TRUE.equals(saved.get("draft_featured")) ? Boolean.TRUE : null; }
-    public void setCategoryId(String value) {
-        saved.set("draft_category", value);
-        if (categories.getValue().getData() != null) validateCategory();
-    }
-    public void setProvince(String value) { saved.set("draft_province", value); }
-    public void setFeatured(boolean value) { saved.set("draft_featured", value ? Boolean.TRUE : null); }
     public void loadFilters() {
-        if (categories.getValue().getStatus() == UiState.Status.IDLE) loadCategories();
-        if (provinces.getValue().getStatus() == UiState.Status.IDLE) loadProvinces();
+        if (categoriesState.getValue().getStatus() == UiState.Status.IDLE) loadCategories();
+        if (provincesState.getValue().getStatus() == UiState.Status.IDLE) loadProvinces();
     }
     public void retryCategories() {
-        if (categories.getValue().getStatus() == UiState.Status.ERROR) loadCategories();
+        if (categoriesState.getValue().getStatus() == UiState.Status.ERROR) loadCategories();
     }
     public void retryProvinces() {
-        if (provinces.getValue().getStatus() == UiState.Status.ERROR) loadProvinces();
+        if (provincesState.getValue().getStatus() == UiState.Status.ERROR) loadProvinces();
     }
     private void validateCategory() {
         String selected = getCategoryId();
         if (selected == null) return;
-        for (Category category : categories.getValue().getData())
+        for (Category category : categoriesState.getValue().getData())
             if (selected.equals(category.getId())) return;
         saved.set("draft_category", null);
     }
     private void loadCategories() {
         if (cleared) return;
-        categories.setValue(UiState.loading(null));
+        categoriesState.setValue(UiState.loading(null));
         categoryRequest = categoryRepository.getCategories(new CategoryRepository.CategoryCallback() {
             @Override public void onSuccess(List<Category> result) {
                 if (cleared) return;
@@ -135,27 +154,27 @@ public class ExploreViewModel extends ViewModel {
                             && c.getName() != null && !c.getName().trim().isEmpty()) valid.put(c.getId(), c);
                 }
                 List<Category> rows = Collections.unmodifiableList(new ArrayList<>(valid.values()));
-                categories.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
+                categoriesState.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
                 validateCategory();
             }
             @Override public void onError(String message) {
-                if (!cleared) categories.setValue(UiState.error(null, message));
+                if (!cleared) categoriesState.setValue(UiState.error(null, message));
             }
         });
         if (cleared) categoryRequest.cancel();
     }
     private void loadProvinces() {
         if (cleared) return;
-        provinces.setValue(UiState.loading(null));
+        provincesState.setValue(UiState.loading(null));
         provinceRequest = provinceRepository.getProvinces(new ProvinceRepository.ProvinceCallback() {
             @Override public void onSuccess(List<String> result) {
                 if (cleared) return;
                 List<String> rows = Collections.unmodifiableList(new ArrayList<>(result));
-                provinces.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
+                provincesState.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
                 if (getProvince() != null && !rows.contains(getProvince())) saved.set("draft_province", null);
             }
             @Override public void onError(String message) {
-                if (!cleared) provinces.setValue(UiState.error(null, message));
+                if (!cleared) provincesState.setValue(UiState.error(null, message));
             }
         });
         if (cleared) provinceRequest.cancel();
@@ -171,9 +190,12 @@ public class ExploreViewModel extends ViewModel {
         private final ProvinceRepository provinces;
         public Factory(SavedStateRegistryOwner owner, CategoryRepository categories, ProvinceRepository provinces) {
             super(owner, (Bundle) null);
-            this.categories = categories; this.provinces = provinces;
+            this.categories = categories;
+            this.provinces = provinces;
         }
-        @NonNull @Override protected <T extends ViewModel> T create(@NonNull String key, @NonNull Class<T> type, @NonNull SavedStateHandle handle) {
+        @NonNull
+        @Override
+        protected <T extends ViewModel> T create(@NonNull String key, @NonNull Class<T> type, @NonNull SavedStateHandle handle) {
             if (type == ExploreViewModel.class) return type.cast(new ExploreViewModel(handle, categories, provinces, new PlaceRepository(ApiClient.getService())));
             throw new IllegalArgumentException("Unknown ViewModel");
         }

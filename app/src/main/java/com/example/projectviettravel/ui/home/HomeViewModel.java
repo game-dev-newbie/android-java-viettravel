@@ -46,7 +46,7 @@ public class HomeViewModel extends ViewModel {
 
     public LiveData<UiState<List<Place>>> getBanner() { return banner.state; }
 
-    public LiveData<UiState<List<Place>>> getCategoryUiState(String id) { return section(id).state; }
+    public LiveData<UiState<List<Place>>> getCategoryPlacesUiState(String id) { return section(id).state; }
 
     private Feed section(String id) {
         Feed feed = sections.get(id);
@@ -63,17 +63,22 @@ public class HomeViewModel extends ViewModel {
         if (catalog.getValue().getStatus() == UiState.Status.ERROR) loadCatalog();
     }
 
+    // Hàm nhận kết quả response sau khi gọi endpoint api/v1/categories thông qua
+    // repository và thiết lập trạng thái tương ứng cho LiveData của catalog để phục vụ Fragment
     private void loadCatalog() {
         if (cleared) return;
         catalog.setValue(UiState.loading(null));
+
         catalogRequest = categories.getCategories(new CategoryRepository.CategoryCallback() {
             @Override
             public void onSuccess(List<Category> result) {
                 if (cleared) return;
                 Map<String, String> titles = new LinkedHashMap<>();
                 for (Category category : result) {
-                    if (category != null && sections.containsKey(category.getId())
-                            && category.getName() != null && !category.getName().trim().isEmpty()) {
+                    if (category != null
+                            && sections.containsKey(category.getId())
+                            && category.getName() != null
+                            && !category.getName().trim().isEmpty()) {
                         titles.put(category.getId(), category.getName().trim());
                     }
                 }
@@ -91,6 +96,7 @@ public class HomeViewModel extends ViewModel {
         });
     }
 
+    // Gọi API
     public void loadCategoryPlaces(String id) { loadFeed(section(id), id, false); }
 
     public void retryCategory(String id) { loadFeed(section(id), id, true); }
@@ -105,13 +111,20 @@ public class HomeViewModel extends ViewModel {
         int generation = ++feed.generation;
         int limit = category == null ? 5 : 4;
         feed.state.setValue(UiState.loading(previous.getData()));
-        Call<?> request = places.getPlaces(category, null, null, category == null ? Boolean.TRUE : null,
-                1, limit, new PlaceRepository.PlacesCallback() {
+
+        Call<?> request = places.getPlaces(
+                category,
+                null,
+                null,
+                category == null ? Boolean.TRUE : null,
+                1,
+                limit,
+                new PlaceRepository.PlacesCallback() {
                     @Override
                     public void onSuccess(List<Place> result, Pagination pagination) {
                         if (cleared || feed.generation != generation) return;
-                        List<Place> rows = Collections.unmodifiableList(new ArrayList<>(
-                                result.subList(0, Math.min(result.size(), limit))));
+                        List<Place> rows = Collections.unmodifiableList(
+                                new ArrayList<>(result.subList(0, Math.min(result.size(), limit))));
                         feed.state.setValue(rows.isEmpty() ? UiState.empty(rows) : UiState.success(rows));
                     }
 

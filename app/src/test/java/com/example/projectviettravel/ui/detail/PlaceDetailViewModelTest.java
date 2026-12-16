@@ -25,7 +25,7 @@ public class PlaceDetailViewModelTest {
     @After public void cleanup() { store.clear(); ArchTaskExecutor.getInstance().setDelegate(null); }
     @Test public void invalidIdDoesNotRequest() {
         model.load(" "); assertEquals(0, repository.count);
-        assertEquals(UiState.Status.ERROR, model.getState().getValue().getStatus());
+        assertEquals(UiState.Status.ERROR, model.getPlaceDetailState().getValue().getStatus());
     }
     @Test public void retryUsesSameIdAndDuplicateLoadsAreIgnored() {
         model.load("place_001"); model.load("place_001");
@@ -36,10 +36,10 @@ public class PlaceDetailViewModelTest {
     @Test public void nullableDetailIsCachedAndLateCallbacksAreIgnored() {
         model.load("place_001"); PlaceDetail detail = new PlaceDetail();
         repository.callback.onSuccess(detail); model.load("place_001");
-        assertSame(detail, model.getState().getValue().getData());
+        assertSame(detail, model.getPlaceDetailState().getValue().getData());
         assertEquals(1, repository.count);
         store.clear(); assertTrue(repository.call.isCanceled());
-        repository.callback.onError("Late"); assertSame(detail, model.getState().getValue().getData());
+        repository.callback.onError("Late"); assertSame(detail, model.getPlaceDetailState().getValue().getData());
     }
     static class Fake extends PlaceRepository {
         PlaceDetailCallback callback; PendingCall call; int count; String id;

@@ -65,18 +65,17 @@ public class PlaceGridAdapter extends BaseAdapter {
         ViewHolder holder;
         if (convertView == null) {
             convertView = inflater.inflate(R.layout.item_place, parent, false);
-            holder = new ViewHolder();
-            holder.imgPlaceThumbnail = convertView.findViewById(R.id.imgPlaceThumbnail);
-            holder.txtPlaceName = convertView.findViewById(R.id.txtPlaceName);
-            holder.txtPlaceProvince = convertView.findViewById(R.id.txtPlaceProvince);
-            holder.txtShortDescription = convertView.findViewById(R.id.txtShortDescription);
+            holder = new ViewHolder(convertView);
             convertView.setTag(holder);
         } else {
             holder = (ViewHolder) convertView.getTag();
         }
 
         Place place = getItem(position);
-        convertView.setOnClickListener(v -> { if (clickListener != null) clickListener.onClick(place); });
+        convertView.setOnClickListener(v -> {
+            if (clickListener != null) clickListener.onClick(place);
+        });
+
         holder.txtPlaceName.setText(orEmpty(place.getName()));
         holder.txtPlaceProvince.setText(orEmpty(place.getProvince()));
         holder.txtShortDescription.setText(orEmpty(place.getShortDescription()));
@@ -104,8 +103,13 @@ public class PlaceGridAdapter extends BaseAdapter {
 
     private static class ViewHolder {
         ImageView imgPlaceThumbnail;
-        TextView txtPlaceName;
-        TextView txtPlaceProvince;
-        TextView txtShortDescription;
+        TextView txtPlaceName, txtPlaceProvince, txtShortDescription;
+        ViewHolder(View convertView) {
+            imgPlaceThumbnail = convertView.findViewById(R.id.imgPlaceThumbnail);
+            txtPlaceName = convertView.findViewById(R.id.txtPlaceName);
+            txtPlaceProvince = convertView.findViewById(R.id.txtPlaceProvince);
+            txtShortDescription = convertView.findViewById(R.id.txtShortDescription);
+
+        }
     }
 }

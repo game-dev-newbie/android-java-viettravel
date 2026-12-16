@@ -48,12 +48,12 @@ public class HomeViewModelTest {
         store.put("home", model);
         statuses = new ArrayList<>();
         observer = state -> statuses.add(state.getStatus());
-        model.getCategoryUiState("nature").observeForever(observer);
+        model.getCategoryPlacesUiState("nature").observeForever(observer);
     }
 
     @After
     public void tearDown() {
-        model.getCategoryUiState("nature").removeObserver(observer);
+        model.getCategoryPlacesUiState("nature").removeObserver(observer);
         store.clear();
         ArchTaskExecutor.getInstance().setDelegate(null);
     }
@@ -92,8 +92,8 @@ public class HomeViewModelTest {
         model.loadCategoryPlaces("nature");
         repository.success(0, Collections.emptyList());
         assertStatus(UiState.Status.EMPTY);
-        model.getCategoryUiState("nature").removeObserver(observer);
-        model.getCategoryUiState("nature").observeForever(observer);
+        model.getCategoryPlacesUiState("nature").removeObserver(observer);
+        model.getCategoryPlacesUiState("nature").observeForever(observer);
         model.loadCategoryPlaces("nature");
         assertEquals(1, repository.requests.size());
         assertStatus(UiState.Status.EMPTY);
@@ -104,8 +104,8 @@ public class HomeViewModelTest {
         model.loadCategoryPlaces("nature");
         repository.success(0, places(4));
         List<Place> original = state().getData();
-        model.getCategoryUiState("nature").removeObserver(observer);
-        model.getCategoryUiState("nature").observeForever(observer);
+        model.getCategoryPlacesUiState("nature").removeObserver(observer);
+        model.getCategoryPlacesUiState("nature").observeForever(observer);
         model.loadCategoryPlaces("nature");
         assertEquals(1, repository.requests.size());
         assertSame(original, state().getData());
@@ -168,8 +168,8 @@ public class HomeViewModelTest {
         repository.success(1, places(6));
         assertEquals(UiState.Status.SUCCESS, state().getStatus());
         assertEquals(4, state().getData().size());
-        assertEquals(UiState.Status.ERROR, model.getCategoryUiState("history").getValue().getStatus());
-        assertEquals(UiState.Status.SUCCESS, model.getCategoryUiState("beach").getValue().getStatus());
+        assertEquals(UiState.Status.ERROR, model.getCategoryPlacesUiState("history").getValue().getStatus());
+        assertEquals(UiState.Status.SUCCESS, model.getCategoryPlacesUiState("beach").getValue().getStatus());
         model.retryCategory("history");
         model.retryCategory("history");
         assertEquals(5, repository.requests.size());
@@ -273,7 +273,7 @@ public class HomeViewModelTest {
     }
 
     private UiState<List<Place>> state() {
-        return model.getCategoryUiState("nature").getValue();
+        return model.getCategoryPlacesUiState("nature").getValue();
     }
 
     private void assertStatus(UiState.Status expected) {

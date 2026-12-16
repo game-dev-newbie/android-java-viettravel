@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.projectviettravel.R;
+import com.google.android.material.appbar.MaterialToolbar;
 
 public class SearchActivity extends AppCompatActivity {
     private PlaceGridAdapter adapter;
@@ -33,27 +34,40 @@ public class SearchActivity extends AppCompatActivity {
         barController.setAppearanceLightStatusBars(true);
         barController.setAppearanceLightNavigationBars(true);
         setContentView(R.layout.activity_search);
-        ((com.google.android.material.appbar.MaterialToolbar) findViewById(R.id.toolbarSearch)).setNavigationOnClickListener(v -> finish());
-        SearchViewModel model = new ViewModelProvider(this).get(SearchViewModel.class);
+
+        ((MaterialToolbar) findViewById(R.id.toolbarSearch)).setNavigationOnClickListener(v -> finish());
+        SearchViewModel searchViewModel = new ViewModelProvider(this).get(SearchViewModel.class);
+
         input = findViewById(R.id.edtSearch);
         input.setSaveEnabled(false);
-        input.setText(model.getQuery()); input.setSelection(input.length());
+        input.setText(searchViewModel.getQuery());
+        input.setSelection(input.length());
+
         grid = findViewById(R.id.gridSearchResults);
         adapter = new PlaceGridAdapter(this);
-        adapter.setOnPlaceClickListener(place -> startActivity(new Intent(this, PlaceDetailActivity.class)
-                .putExtra(PlaceDetailActivity.EXTRA_PLACE_ID, place.getId())));
+        adapter.setOnPlaceClickListener(
+                place -> {
+                    Intent intent = new Intent(this, PlaceDetailActivity.class);
+                    intent.putExtra(PlaceDetailActivity.EXTRA_PLACE_ID, place.getId());
+                    startActivity(intent);
+                });
         grid.setAdapter(adapter);
+
         watcher = new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            public void onTextChanged(CharSequence s, int start, int before, int count) { model.queryChanged(s.toString()); }
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchViewModel.queryChanged(s.toString());
+            }
             public void afterTextChanged(Editable text) { }
         };
         input.addTextChangedListener(watcher);
         findViewById(R.id.btnClearSearch).setOnClickListener(v -> input.setText(""));
+
         View error = findViewById(R.id.searchErrorState);
-        error.findViewById(R.id.btnRetry).setOnClickListener(v -> model.retry());
+        error.findViewById(R.id.btnRetry).setOnClickListener(v -> searchViewModel.retry());
+
         View empty = findViewById(R.id.searchEmptyState);
-        model.getState().observe(this, state -> {
+        searchViewModel.getState().observe(this, state -> {
             adapter.setData(state.getData());
             boolean initial = state.getStatus() == UiState.Status.IDLE;
             findViewById(R.id.progressSearch).setVisibility(state.getStatus() == UiState.Status.LOADING ? View.VISIBLE : View.GONE);
@@ -63,15 +77,18 @@ public class SearchActivity extends AppCompatActivity {
             error.setVisibility(state.getStatus() == UiState.Status.ERROR ? View.VISIBLE : View.GONE);
             ((TextView) error.findViewById(R.id.txtErrorMessage)).setText(state.getMessage());
         });
-        model.restore();
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        searchViewModel.restore();
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main),
+                (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
     }
     @Override protected void onDestroy() {
-        input.removeTextChangedListener(watcher); grid.setAdapter(null); adapter.cancelPendingImages();
+        input.removeTextChangedListener(watcher);
+        grid.setAdapter(null);
+        adapter.cancelPendingImages();
         super.onDestroy();
     }
 }

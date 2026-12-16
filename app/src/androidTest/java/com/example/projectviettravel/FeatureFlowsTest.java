@@ -46,16 +46,16 @@ public class FeatureFlowsTest {
     @Test public void exploreApplyResetAndPaginationRestore() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(a -> a.openExplore("nature"));
-            await(scenario, a -> explore(a).getResults().getValue().getStatus() == UiState.Status.SUCCESS);
+            await(scenario, a -> explore(a).getPlacesState().getValue().getStatus() == UiState.Status.SUCCESS);
             scenario.onActivity(a -> {
                 assertEquals(4, ((GridView) a.findViewById(R.id.gridExplorePlaces)).getAdapter().getCount());
                 explore(a).setProvince("Quảng Ninh");
                 assertFalse(explore(a).isLoading());
                 a.findViewById(R.id.btnApplyFilter).performClick();
             });
-            await(scenario, a -> explore(a).getResults().getValue().getStatus() == UiState.Status.SUCCESS);
+            await(scenario, a -> explore(a).getPlacesState().getValue().getStatus() == UiState.Status.SUCCESS);
             scenario.onActivity(a -> {
-                for (Place place : explore(a).getResults().getValue().getData()) assertEquals("Quảng Ninh", place.getProvince());
+                for (Place place : explore(a).getPlacesState().getValue().getData()) assertEquals("Quảng Ninh", place.getProvince());
                 a.findViewById(R.id.btnResetFilter).performClick();
             });
             await(scenario, a -> explore(a).canNext());
