@@ -14,21 +14,36 @@ public class BannerPagerAdapter extends RecyclerView.Adapter<BannerPagerAdapter.
     private final Object imageTag = new Object();
     private final PlaceGridAdapter.OnPlaceClickListener listener;
     private final Picasso picasso;
+    /**
+     * Khởi tạo adapter banner với callback mở địa điểm và Picasso tải ảnh.
+     */
     public BannerPagerAdapter(PlaceGridAdapter.OnPlaceClickListener listener) {
         this.listener = listener;
         picasso = Picasso.get();
     }
 
+    /**
+     * Thay danh sách địa điểm nổi bật và thông báo banner cập nhật.
+     */
     public void setData(List<Place> data) {
         places.clear();
         if (data != null) places.addAll(data);
         notifyDataSetChanged();
     }
+    /**
+     * Hủy toàn bộ yêu cầu tải ảnh mang thẻ riêng của adapter.
+     */
     public void cancelPendingImages() { picasso.cancelTag(imageTag); }
 
+    /**
+     * Trả về số phần tử mà bộ chuyển trang có thể hiển thị.
+     */
     @Override
     public int getItemCount() { return places.size(); }
 
+    /**
+     * Tạo một trang banner từ layout item_banner.
+     */
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
@@ -36,6 +51,9 @@ public class BannerPagerAdapter extends RecyclerView.Adapter<BannerPagerAdapter.
                 .from(parent.getContext())
                 .inflate(R.layout.item_banner, parent, false));
     }
+    /**
+     * Gán tên, mô tả và ảnh cho banner; hủy ảnh cũ rồi đăng ký thao tác nhấn vào địa điểm.
+     */
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         Place place = places.get(position);
@@ -57,6 +75,9 @@ public class BannerPagerAdapter extends RecyclerView.Adapter<BannerPagerAdapter.
         }
         h.itemView.setOnClickListener(v -> listener.onClick(place));
     }
+    /**
+     * Hủy yêu cầu tải ảnh và gỡ sự kiện nhấn trước khi ô được tái sử dụng.
+     */
     @Override
     public void onViewRecycled(@NonNull Holder h) {
         picasso.cancelRequest(h.imgBanner);
@@ -66,6 +87,9 @@ public class BannerPagerAdapter extends RecyclerView.Adapter<BannerPagerAdapter.
     static class Holder extends RecyclerView.ViewHolder {
         final ImageView imgBanner;
         final TextView txtBannerTitle, txtBannerDescription;
+        /**
+         * Liên kết các view con của một trang để adapter gán dữ liệu và tải ảnh.
+         */
         Holder(View view) {
             super(view);
             imgBanner = view.findViewById(R.id.imgBanner);

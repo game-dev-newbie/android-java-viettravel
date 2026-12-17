@@ -24,11 +24,20 @@ public class ExploreFragment extends Fragment {
     private Spinner categorySpinner, provinceSpinner;
     private final List<String> categoryIds = new ArrayList<>(), provinceValues = new ArrayList<>();
 
+    /**
+     * Tạo một Fragment mới để hiển thị màn hình khám phá.
+     */
     public static ExploreFragment newInstance() { return new ExploreFragment(); }
+    /**
+     * Tạo cây giao diện khám phá từ file XML.
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
         return inflater.inflate(R.layout.fragment_explore, container, false);
     }
+    /**
+     * Kết nối bộ lọc, lưới kết quả và nút phân trang với ViewModel; nhận danh mục được mở từ trang chủ.
+     */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
@@ -140,6 +149,9 @@ public class ExploreFragment extends Fragment {
         exploreViewModel.loadFilters();
         exploreViewModel.loadInitialResults();
     }
+    /**
+     * Gán nhãn và giá trị cho danh sách chọn, khôi phục lựa chọn rồi đăng ký cập nhật bộ lọc nháp.
+     */
     private void bindSpinner(Spinner spinner, List<String> labels, List<String> values, boolean category) {
         spinner.setOnItemSelectedListener(null);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, labels);
@@ -148,6 +160,9 @@ public class ExploreFragment extends Fragment {
         String selected = category ? exploreViewModel.getCategoryId() : exploreViewModel.getProvince();
         spinner.setSelection(Math.max(0, values.indexOf(selected)));
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            /**
+             * Lưu danh mục hoặc tỉnh/thành phố vừa chọn khi sự kiện hợp lệ và giá trị thực sự thay đổi.
+             */
             @Override public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
                 if (!spinner.isEnabled()
                         || position != spinner.getSelectedItemPosition()
@@ -159,9 +174,15 @@ public class ExploreFragment extends Fragment {
                     else exploreViewModel.setProvince(chosen);
                 }
             }
+            /**
+             * Không thay đổi bộ lọc khi Spinner không có mục được chọn.
+             */
             @Override public void onNothingSelected(AdapterView<?> parent) { }
         });
     }
+    /**
+     * Hiển thị trạng thái tải, lỗi hoặc rỗng của nguồn bộ lọc và bật/tắt Spinner tương ứng.
+     */
     private void renderSource(View root, UiState<?> state, int progressId, int statusId, int retryId, Spinner spinner) {
         boolean loading = state.getStatus() == UiState.Status.LOADING;
         boolean error = state.getStatus() == UiState.Status.ERROR;
@@ -173,7 +194,13 @@ public class ExploreFragment extends Fragment {
         root.findViewById(retryId).setVisibility(error ? View.VISIBLE : View.GONE);
         spinner.setEnabled(state.getStatus() == UiState.Status.SUCCESS || empty);
     }
+    /**
+     * Trả về mã danh mục đang chọn, hoặc null khi ViewModel chưa được khởi tạo.
+     */
     public String getSelectedCategoryId() { return exploreViewModel == null ? null : exploreViewModel.getCategoryId(); }
+    /**
+     * Gỡ adapter và sự kiện Spinner, hủy tải ảnh rồi xóa các tham chiếu và danh sách lựa chọn của view.
+     */
     @Override public void onDestroyView() {
         grid.setAdapter(null);
         placeAdapter.cancelPendingImages();

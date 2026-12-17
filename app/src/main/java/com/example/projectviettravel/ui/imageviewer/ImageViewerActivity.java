@@ -21,8 +21,14 @@ public class ImageViewerActivity extends AppCompatActivity {
     private ViewPager2 pager;
     private ImageViewerPagerAdapter adapter;
     private final ViewPager2.OnPageChangeCallback callback = new ViewPager2.OnPageChangeCallback() {
+        /**
+         * Cập nhật bộ đếm khi người dùng chuyển sang ảnh khác.
+         */
         @Override public void onPageSelected(int position) { updateCounter(); }
     };
+    /**
+     * Hiển thị số ảnh đang xem trên tổng số ảnh; hiển thị vị trí 0 khi danh sách rỗng.
+     */
     private void updateCounter() {
         ((TextView) findViewById(R.id.txtImagePosition)).setText(
                 getString(R.string.image_position_format,
@@ -30,6 +36,9 @@ public class ImageViewerActivity extends AppCompatActivity {
                         adapter.getItemCount()));
     }
 
+    /**
+     * Nhận danh sách URL, tạo bộ xem ảnh toàn màn hình, khôi phục vị trí hợp lệ và đăng ký nút đóng.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -73,12 +82,18 @@ public class ImageViewerActivity extends AppCompatActivity {
             return insets;
         });
     }
+    /**
+     * Lưu vị trí ảnh đang xem để phục hồi khi màn hình được tạo lại.
+     */
     @Override
     protected void onSaveInstanceState(Bundle out) {
         out.putInt("position", pager.getCurrentItem());
         super.onSaveInstanceState(out);
     }
 
+    /**
+     * Gỡ callback chuyển trang, tách adapter và hủy tải ảnh khi màn hình bị hủy.
+     */
     @Override
     protected void onDestroy() {
         pager.unregisterOnPageChangeCallback(callback);

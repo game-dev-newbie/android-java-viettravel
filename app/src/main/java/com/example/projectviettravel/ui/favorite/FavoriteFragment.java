@@ -16,11 +16,20 @@ public class FavoriteFragment extends Fragment {
     private FavoriteViewModel favoriteViewModel;
     private FavoriteGridAdapter favoriteGridAdapter;
     private GridView grid;
+    /**
+     * Tạo một Fragment mới để hiển thị danh sách yêu thích.
+     */
     public static FavoriteFragment newInstance() { return new FavoriteFragment(); }
+    /**
+     * Tạo cây giao diện danh sách yêu thích từ file XML.
+     */
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
         return inflater.inflate(R.layout.fragment_favorite, parent, false);
     }
+    /**
+     * Kết nối danh sách yêu thích với ViewModel và đăng ký mở chi tiết, xóa mục, thử lại cùng quan sát trạng thái.
+     */
     @Override
     public void onViewCreated(@NonNull View view, Bundle saved) {
         favoriteViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
@@ -46,12 +55,18 @@ public class FavoriteFragment extends Fragment {
             ((TextView) error.findViewById(R.id.txtErrorMessage)).setText(state.getMessage());
         });
     }
+    /**
+     * Đọc lại danh sách yêu thích khi quay về màn hình để phản ánh các thay đổi từ nơi khác.
+     */
     @Override
     public void onResume() {
         super.onResume();
         if (favoriteViewModel != null) favoriteViewModel.load();
     }
 
+    /**
+     * Tách adapter khỏi lưới, hủy tải ảnh và giải phóng tham chiếu giao diện.
+     */
     @Override
     public void onDestroyView() {
         grid.setAdapter(null);

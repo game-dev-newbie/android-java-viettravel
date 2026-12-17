@@ -15,14 +15,26 @@ import retrofit2.Call;
 public class PlaceRepository {
     private final TravelApiService apiService;
 
+    /**
+     * Nhận dịch vụ API dùng để tải danh sách và chi tiết địa điểm.
+     */
     public PlaceRepository(TravelApiService apiService) {
         this.apiService = apiService;
     }
 
     public interface PlaceDetailCallback {
+        /**
+         * Nhận thông tin chi tiết địa điểm sau khi kiểm tra dữ liệu hợp lệ.
+         */
         void onSuccess(PlaceDetail detail);
+        /**
+         * Nhận thông báo lỗi để bên gọi cập nhật trạng thái hoặc hiển thị cho người dùng.
+         */
         void onError(String message);
     }
+    /**
+     * Tải chi tiết bất đồng bộ, kiểm tra mã trả về khớp mã đã yêu cầu và chuyển dữ liệu hoặc lỗi cho callback.
+     */
     public Call<ApiResponse<PlaceDetail>> getPlaceDetail(String id, PlaceDetailCallback callback) {
         // Gửi request
         Call<ApiResponse<PlaceDetail>> request = apiService.getPlaceDetail(id);
@@ -41,10 +53,19 @@ public class PlaceRepository {
         );
     }
     public interface PlacesCallback {
+        /**
+         * Nhận danh sách địa điểm và thông tin phân trang của kết quả.
+         */
         void onSuccess(List<Place> places, Pagination pagination);
+        /**
+         * Nhận thông báo lỗi để bên gọi cập nhật trạng thái hoặc hiển thị cho người dùng.
+         */
         void onError(String message);
     }
 
+    /**
+     * Tải địa điểm theo bộ lọc và phân trang, kiểm tra danh sách cùng thông tin phân trang trước khi chuyển kết quả cho callback.
+     */
     public Call<PaginatedResponse<Place>> getPlaces(
             String category,
             String province,

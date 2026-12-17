@@ -25,6 +25,9 @@ public class SearchActivity extends AppCompatActivity {
     private EditText input;
     private TextWatcher watcher;
 
+    /**
+     * Khởi tạo ô tìm kiếm và lưới kết quả, kết nối thay đổi từ khóa với ViewModel và khôi phục tìm kiếm đã lưu.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,10 +57,19 @@ public class SearchActivity extends AppCompatActivity {
         grid.setAdapter(adapter);
 
         watcher = new TextWatcher() {
+            /**
+             * Không xử lý ở thời điểm trước khi văn bản thay đổi; việc cập nhật từ khóa nằm ở onTextChanged.
+             */
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            /**
+             * Chuyển từ khóa mới sang ViewModel để xử lý debounce và tìm kiếm.
+             */
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchViewModel.queryChanged(s.toString());
             }
+            /**
+             * Không chỉnh sửa thêm văn bản sau khi nhập; từ khóa đã được gửi trong onTextChanged.
+             */
             public void afterTextChanged(Editable text) { }
         };
         input.addTextChangedListener(watcher);
@@ -85,6 +97,9 @@ public class SearchActivity extends AppCompatActivity {
             return insets;
         });
     }
+    /**
+     * Gỡ bộ theo dõi nhập liệu, tách adapter và hủy tải ảnh của kết quả tìm kiếm.
+     */
     @Override protected void onDestroy() {
         input.removeTextChangedListener(watcher);
         grid.setAdapter(null);

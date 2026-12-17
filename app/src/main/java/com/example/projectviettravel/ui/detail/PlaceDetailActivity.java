@@ -43,12 +43,18 @@ public class PlaceDetailActivity extends AppCompatActivity {
     private GalleryPagerAdapter galleryAdapter;
     private int galleryPage;
     private final ViewPager2.OnPageChangeCallback galleryCallback = new ViewPager2.OnPageChangeCallback() {
+        /**
+         * Ghi nhớ ảnh vừa được chọn và cập nhật bộ đếm của thư viện ảnh.
+         */
         @Override
         public void onPageSelected(int position) {
             galleryPage = position;
             updateGalleryCounter();
         }
     };
+    /**
+     * Hiển thị số thứ tự ảnh hiện tại và tổng số ảnh trong thư viện.
+     */
     private void updateGalleryCounter() {
         if (galleryAdapter != null) {
             ((TextView) findViewById(R.id.txtGalleryPosition)).setText(
@@ -58,8 +64,14 @@ public class PlaceDetailActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Trả về mã địa điểm mà màn hình chi tiết đang hiển thị.
+     */
     public String getPlaceId() { return placeId; }
 
+    /**
+     * Khởi tạo giao diện chi tiết, nhận mã địa điểm, kết nối ViewModel và nút yêu thích rồi bắt đầu tải dữ liệu.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -116,22 +128,37 @@ public class PlaceDetailActivity extends AppCompatActivity {
             return insets;
         });
     }
+    /**
+     * Kiểm tra chuỗi khác null và còn nội dung sau khi bỏ khoảng trắng hai đầu.
+     */
     private boolean present(String value) { return value != null && !value.trim().isEmpty(); }
+    /**
+     * Gán nội dung cho TextView, ẩn khi không có dữ liệu và trả về việc nội dung có hợp lệ hay không.
+     */
     private boolean text(int id, String value) {
         TextView text = findViewById(id);
         text.setText(value);
         text.setVisibility(present(value) ? View.VISIBLE : View.GONE);
         return present(value);
     }
+    /**
+     * Gán nội dung và bật/tắt cả khối thông tin chi tiết tùy theo dữ liệu có rỗng hay không.
+     */
     private void section(int id, String value) {
         View section = findViewById(id);
         section.setVisibility(present(value) ? View.VISIBLE : View.GONE);
         ((TextView) section.findViewById(R.id.txtSectionContent)).setText(value);
     }
+    /**
+     * Bật/tắt một dòng thông tin và cập nhật TextView bên trong theo nội dung truyền vào.
+     */
     private boolean row(int rowId, int textId, String value) {
         findViewById(rowId).setVisibility(present(value) ? View.VISIBLE : View.GONE);
         return text(textId, value);
     }
+    /**
+     * Tạo các thẻ Chip từ những chuỗi có nội dung; ẩn nhóm nếu không tạo được thẻ nào.
+     */
     private boolean chips(int groupId, List<String> values) {
         ChipGroup group = findViewById(groupId);
         group.removeAllViews();
@@ -148,6 +175,9 @@ public class PlaceDetailActivity extends AppCompatActivity {
         group.setVisibility(group.getChildCount() > 0 ? View.VISIBLE : View.GONE);
         return group.getChildCount() > 0;
     }
+    /**
+     * Gắn thao tác mở đường dẫn HTTP/HTTPS hoặc trình quay số; thông báo khi không có ứng dụng xử lý.
+     */
     private void link(int id, String value, boolean phone) {
         TextView target = findViewById(id);
         target.setOnClickListener(null);
@@ -163,11 +193,17 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
         });
     }
+    /**
+     * Đọc lại trạng thái yêu thích của địa điểm khi màn hình trở lại hoạt động.
+     */
     @Override
     protected void onResume() {
         super.onResume();
         if (placeDetailViewModel != null) placeDetailViewModel.refreshFavorite();
     }
+    /**
+     * Đưa dữ liệu địa điểm lên các khối thông tin, thẻ, thư viện ảnh và liên kết; ẩn các mục thiếu nội dung.
+     */
     private void bindDetail(PlaceDetail detail) {
         findViewById(R.id.btnFavorite).setEnabled(placeDetailViewModel.getFavoriteState().getValue().getStatus() != UiState.Status.LOADING);
         bindGallery(detail);
@@ -202,6 +238,9 @@ public class PlaceDetailActivity extends AppCompatActivity {
         link(R.id.txtSourceUrl, detail.getSourceUrl(), false);
         link(R.id.txtContactPhone, detail.getContactPhone(), true);
     }
+    /**
+     * Lọc ảnh có URL hợp lệ, tạo adapter và thao tác xem toàn màn hình, đồng thời khôi phục vị trí ảnh trong giới hạn.
+     */
     private void bindGallery(PlaceDetail detail) {
         ArrayList<PlaceImage> images = new ArrayList<>();
         ArrayList<String> urls = new ArrayList<>();
@@ -227,11 +266,17 @@ public class PlaceDetailActivity extends AppCompatActivity {
         pager.setCurrentItem(galleryPage, false);
         updateGalleryCounter();
     }
+    /**
+     * Lưu vị trí ảnh trong thư viện để khôi phục sau khi màn hình được tạo lại.
+     */
     @Override
     protected void onSaveInstanceState(Bundle out) {
         out.putInt("gallery_page", galleryPage);
         super.onSaveInstanceState(out);
     }
+    /**
+     * Gỡ callback chuyển ảnh, tách adapter và hủy tải ảnh khi màn hình bị hủy.
+     */
     @Override
     protected void onDestroy() {
         pager.unregisterOnPageChangeCallback(galleryCallback);

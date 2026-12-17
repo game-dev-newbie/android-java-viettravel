@@ -6,7 +6,13 @@ import com.example.projectviettravel.data.model.FavoritePlace;
 import java.util.*;
 public class FavoriteDAO {
     private final DatabaseHelper helper;
+    /**
+     * Nhận bộ quản lý SQLite để thực hiện các truy vấn danh sách yêu thích.
+     */
     public FavoriteDAO(DatabaseHelper helper) { this.helper = helper; }
+    /**
+     * Lưu địa điểm yêu thích vào SQLite, bỏ qua mã đã tồn tại và báo lỗi nếu không lưu được bản ghi mới.
+     */
     public void insert(FavoritePlace place) {
         if (place == null
                 || place.getPlaceId() == null
@@ -34,12 +40,18 @@ public class FavoriteDAO {
                 && !exists(place.getPlaceId()))
             throw new IllegalStateException("Không thể lưu dòng mới vào bảng");
     }
+    /**
+     * Xóa địa điểm yêu thích khỏi SQLite theo mã, dùng tham số truy vấn để truyền giá trị.
+     */
     public void delete(String id) {
         helper.getWritableDatabase().delete(
                 "favorite_places",
                 "place_id=?",
                 new String[]{id});
     }
+    /**
+     * Kiểm tra mã địa điểm có trong bảng yêu thích hay không; mã null luôn trả về false.
+     */
     public boolean exists(String id) {
         if (id == null) return false;
         try (Cursor c = helper.getReadableDatabase().query(
@@ -54,6 +66,9 @@ public class FavoriteDAO {
             return c.moveToFirst();
         }
     }
+    /**
+     * Đọc toàn bộ địa điểm yêu thích, sắp xếp theo thời gian lưu mới nhất rồi theo mã, và tự đóng Cursor sau khi đọc.
+     */
     public List<FavoritePlace> getAll() {
         List<FavoritePlace> result = new ArrayList<>();
         try (Cursor c = helper.getReadableDatabase().query(

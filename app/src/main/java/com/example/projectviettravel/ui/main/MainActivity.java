@@ -14,6 +14,9 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 public class MainActivity extends AppCompatActivity {
     private BottomNavigationView navigation;
     private int selected = R.id.nav_home;
+    /**
+     * Khởi tạo màn hình chính, khôi phục tab đã chọn và đăng ký điều hướng bằng thanh menu dưới.
+     */
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -36,6 +39,9 @@ public class MainActivity extends AppCompatActivity {
         });
         selectTab(selected);
     }
+    /**
+     * Tạo hoặc dùng lại Fragment của tab, ẩn các Fragment khác và cập nhật vòng đời của tab đang hiển thị.
+     */
     private void selectTab(int id) {
         String tag = Integer.toString(id);
         FragmentManager manager = getSupportFragmentManager();
@@ -61,12 +67,18 @@ public class MainActivity extends AppCompatActivity {
                 .commitNow();
         selected = id;
     }
+    /**
+     * Gửi mã danh mục qua Fragment Result rồi chuyển sang tab khám phá.
+     */
     public void openExplore(String categoryId) {
         Bundle result = new Bundle();
         result.putString("category_id", categoryId);
         getSupportFragmentManager().setFragmentResult("explore_category", result);
         navigation.setSelectedItemId(R.id.nav_explore);
     }
+    /**
+     * Lưu tab đang chọn để khôi phục sau khi Activity được tạo lại.
+     */
     @Override
     protected void onSaveInstanceState(Bundle out) {
         out.putInt("selected_tab", selected);
