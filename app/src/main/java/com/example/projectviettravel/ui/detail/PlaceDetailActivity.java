@@ -281,7 +281,9 @@ public class PlaceDetailActivity extends AppCompatActivity {
     protected void onDestroy() {
         pager.unregisterOnPageChangeCallback(galleryCallback);
         pager.setAdapter(null);
-        if (galleryAdapter != null) galleryAdapter.dispose();
+        if (galleryAdapter != null) {
+            galleryAdapter.dispose();
+        }
         super.onDestroy();
     }
 }

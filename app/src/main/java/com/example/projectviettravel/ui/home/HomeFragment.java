@@ -124,16 +124,16 @@ public class HomeFragment extends Fragment {
             int wantedPage = bannerPage;
             bannerPagerAdapter.setData(value.getData());
             boolean hasData = bannerPagerAdapter.getItemCount() > 0;
-            show(root.findViewById(R.id.bannerContainer), hasData || value.getStatus() == UiState.Status.LOADING);
+            show(root.findViewById(R.id.bannerContainer),
+                    hasData || value.getStatus() == UiState.Status.LOADING);
             show(pager, hasData);
-            show(root.findViewById(R.id.progressBanner), value.getStatus() == UiState.Status.LOADING);
+            show(root.findViewById(R.id.progressBanner),
+                    value.getStatus() == UiState.Status.LOADING);
             show(bannerError, value.getStatus() == UiState.Status.ERROR);
             if (value.getMessage() != null) {
                 ((TextView) bannerError.findViewById(R.id.txtErrorMessage)).setText(value.getMessage());
             }
-            bannerPage = hasData
-                    ? Math.min(wantedPage, bannerPagerAdapter.getItemCount() - 1)
-                    : wantedPage;
+            bannerPage = hasData ? Math.min(wantedPage, bannerPagerAdapter.getItemCount() - 1) : wantedPage;
             if (hasData) pager.setCurrentItem(bannerPage, false);
             drawIndicators();
             scheduleBanner();
